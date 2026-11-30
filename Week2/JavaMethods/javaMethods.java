@@ -398,8 +398,8 @@ public class javaMethods {
         System.out.println(roundHalfUp(2.5));
         System.out.println(roundHalfUp(2.4));
         System.out.println(roundHalfUp(7.0));
-
         // ints can only store up to 2,147,483,647.
+
         // longs can store a greater amount.
         System.out.println(factorialInt(5));
         System.out.println(factorialLong(5));
