@@ -28,17 +28,23 @@ record Triangle(double base, double height) implements Shape {
 }
 
 public class TestSealedPattern {
-
 	public static String describe(Shape shape) {
-		// Pattern matching decomposes record objects and extracts their fields.
-		return switch (shape) {
-			case Circle(double radius) ->
-					"Circle with radius " + radius;
-			case Rectangle(double length, double width) ->
-					"Rectangle with length " + length + " and width " + width;
-			case Triangle(double base, double height) ->
-					"Triangle with base " + base + " and height " + height;
-		};
+		if (shape instanceof Circle circle) {
+			// `circle` is already a Circle; no casting is needed.
+			return "Circle with radius " + circle.radius();
+		}
+
+		if (shape instanceof Rectangle rectangle) {
+			return "Rectangle with length " + rectangle.length()
+					+ " and width " + rectangle.width();
+		}
+
+		if (shape instanceof Triangle triangle) {
+			return "Triangle with base " + triangle.base()
+					+ " and height " + triangle.height();
+		}
+
+		throw new IllegalArgumentException("Unknown shape");
 	}
 
 	public static void main(String[] args) {
