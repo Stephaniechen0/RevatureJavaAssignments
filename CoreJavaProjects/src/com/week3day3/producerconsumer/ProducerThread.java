@@ -13,13 +13,16 @@ public class ProducerThread implements Runnable {
         int value = 1;
 
         try {
+            // Produce exactly ten values.
             while (value <= 10) {
                 producerConsumer.produce(value);
 
+                // Pause briefly so the turn-taking is visible.
                 Thread.sleep(500);
                 value++;
             }
         } catch (InterruptedException exception) {
+            // Restore interruption status after an interruption.
             Thread.currentThread().interrupt();
             System.out.println("Producer thread was interrupted.");
         }
