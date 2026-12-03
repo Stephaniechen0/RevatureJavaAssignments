@@ -13,12 +13,15 @@ public class UseMapStruct {
         //Mappers.getMapper(UserMapper.class)	Gets the generated mapper implementation
 		UserMapper mapper = Mappers.getMapper(UserMapper.class);
 		
-		
+		// maps user -> UserDTO with auto-generated implementation
 		UserDTO udto = mapper.toDto(user);
 		System.out.println(udto);
 		
+		// remaps UserDTO -> User
 		User remapped = mapper.toEntity(udto);
 		System.out.println(remapped);
+		
+		Mappers.getMapper(null);
 	}
 
 }
