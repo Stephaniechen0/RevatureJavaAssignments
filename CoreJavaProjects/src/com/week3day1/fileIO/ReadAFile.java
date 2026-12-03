@@ -7,7 +7,7 @@ import java.io.IOException;
 
 public class ReadAFile {
 
-	public static void main(String[] args) throws IOException {
+	public static void main(String[] args) {
 		try (FileInputStream fis = new FileInputStream("testfile.txt"); 
 				BufferedInputStream bis = new BufferedInputStream(fis)) {
 			

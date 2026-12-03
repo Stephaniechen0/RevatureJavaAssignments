@@ -1,14 +1,16 @@
 package com.cts.model;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 public class Customer {
-	private static int new_id = 0;
+	private static final AtomicInteger new_id = new AtomicInteger(0);
 	int cust_id;
 	String name;
 	String email;
 	String phone;
 	
 	public Customer(String name, String email, String phone) {
-		this.cust_id = new_id++;
+		this.cust_id = new_id.getAndIncrement();
 		this.name = name;
 		this.email = email;
 		this.phone = phone;

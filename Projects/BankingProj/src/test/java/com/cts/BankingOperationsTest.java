@@ -6,6 +6,9 @@ import static org.mockito.Mockito.*;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.Scanner;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -154,5 +157,21 @@ class BankingOperationsTest {
 
         verify(mockedAccount).depositMoney(100);
         assertEquals(500.0, mockedAccount.getBalance(), 0.001);
+    }
+
+    @Test
+    void testConcurrentDeposits() throws Exception {
+        BankAccount account = new SavingsAccount(1, "Savings", 500);
+        int threadCount = 100;
+        ExecutorService executor = Executors.newFixedThreadPool(10);
+
+        for (int i = 0; i < threadCount; i++) {
+            executor.submit(() -> account.depositMoney(1));
+        }
+
+        executor.shutdown();
+        assertTrue(executor.awaitTermination(5, TimeUnit.SECONDS));
+        assertEquals(600, account.getBalance(), 0.001);
+        assertEquals(threadCount, account.getTransactions().size());
     }
 }

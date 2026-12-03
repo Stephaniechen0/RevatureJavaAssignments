@@ -1,6 +1,8 @@
 package com.cts;
 
+import java.util.List;
 import java.util.Scanner;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import com.cts.exception.InvalidAmountException;
 import com.cts.exception.InvalidChoiceException;
@@ -10,13 +12,12 @@ import com.cts.model.CurrentAccount;
 import com.cts.model.Customer;
 import com.cts.model.SavingsAccount;
 import com.cts.model.Transaction;
-
-import java.util.ArrayList;
+import com.cts.operations.BankOperations;
 
 public class BankingManagementSystem implements BankOperations{
 	static Scanner scanner = new Scanner(System.in);
-	static ArrayList<Customer> customers = new ArrayList<>();
-	static ArrayList<BankAccount> accounts = new ArrayList<>();
+	static List<Customer> customers = new CopyOnWriteArrayList<>();
+	static List<BankAccount> accounts = new CopyOnWriteArrayList<>();
 	
 	public int printMenu() throws InvalidChoiceException {
 		while (true) {
@@ -238,14 +239,17 @@ public class BankingManagementSystem implements BankOperations{
 				if (withdraw <= 0) {
 					throw new InvalidAmountException("Amount must be greater than 0.");
 				}
-				else if (a.getAcct_type() == "Current" && a.getBalance() - withdraw < 0) {
-					throw new InvalidAmountException("Remaining balance must be greater than 0 after withdrawal.");
-				}
-				else if (a.getAcct_type() == "Savings" && a.getBalance() - withdraw < 100) {
-					throw new InvalidAmountException("Remaining balance must be greater than 100 after withdrawal.");
-				}
-				else {
-					a.withdrawMoney(withdraw);
+
+				synchronized (a) {
+					if ("Current".equals(a.getAcct_type()) && a.getBalance() - withdraw < 0) {
+						throw new InvalidAmountException("Remaining balance must be greater than 0 after withdrawal.");
+					}
+					else if ("Savings".equals(a.getAcct_type()) && a.getBalance() - withdraw < 100) {
+						throw new InvalidAmountException("Remaining balance must be greater than 100 after withdrawal.");
+					}
+					else {
+						a.withdrawMoney(withdraw);
+					}
 				}
 				return;
 			}
@@ -327,15 +331,27 @@ public class BankingManagementSystem implements BankOperations{
 						if (transfer <= 0) {
 							throw new InvalidAmountException("Amount must be greater than 0.");
 						}
-						else if (a.getAcct_type() == "Current" && a.getBalance() - transfer < 0) {
-							throw new InvalidAmountException("Remaining balance must be greater than 0 after withdrawal.");
+
+						BankAccount first = a;
+						BankAccount second = b;
+						if (a.getAcct_num() > b.getAcct_num()) {
+							first = b;
+							second = a;
 						}
-						else if (a.getAcct_type() == "Savings" && a.getBalance() - transfer < 100) {
-							throw new InvalidAmountException("Remaining balance must be greater than 100 after withdrawal.");
-						}
-						else {
-							a.withdrawMoney(transfer);
-							b.depositMoney(transfer);
+
+						synchronized (first) {
+							synchronized (second) {
+								if ("Current".equals(a.getAcct_type()) && a.getBalance() - transfer < 0) {
+									throw new InvalidAmountException("Remaining balance must be greater than 0 after withdrawal.");
+								}
+								else if ("Savings".equals(a.getAcct_type()) && a.getBalance() - transfer < 100) {
+									throw new InvalidAmountException("Remaining balance must be greater than 100 after withdrawal.");
+								}
+								else {
+									a.withdrawMoney(transfer);
+									b.depositMoney(transfer);
+								}
+							}
 						}
 						return;
 					}

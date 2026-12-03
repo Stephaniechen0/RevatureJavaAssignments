@@ -1,4 +1,4 @@
-package com.cts;
+package com.cts.operations;
 
 public interface BankOperations {
 	int printMenu();

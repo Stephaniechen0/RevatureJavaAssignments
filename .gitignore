@@ -13,3 +13,5 @@ target/
 # Ignore folders
 node_modules/
 venv/
+
+**/db.properties

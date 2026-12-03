@@ -9,12 +9,12 @@ public class FileReaderWriter {
 	public static void main(String[] args) {
 		try (FileWriter fw = new FileWriter("written.txt");
 				FileReader fr = new FileReader("written.txt")) {
-			fw.write("Hello!");
+			fw.write("Hello! How are you.\nI am good.");
 			fw.close();
 			
 			int i = fr.read();
 			while(i != -1) { 
-		           System.out.print((char)i);
+		           System.out.print((char) i);
 		           i = fr.read();
 			}
 		} catch (IOException e) {
