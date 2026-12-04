@@ -1,4 +1,4 @@
-package com.cts;
+package com.banking;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -16,12 +16,13 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
-import com.cts.exception.InvalidAmountException;
-import com.cts.exception.NotFoundException;
-import com.cts.model.BankAccount;
-import com.cts.model.CurrentAccount;
-import com.cts.model.Customer;
-import com.cts.model.SavingsAccount;
+import com.banking.BankingManagementSystem;
+import com.banking.exception.InvalidAmountException;
+import com.banking.exception.NotFoundException;
+import com.banking.model.BankAccount;
+import com.banking.model.CurrentAccount;
+import com.banking.model.Customer;
+import com.banking.model.SavingsAccount;
 
 class BankingOperationsTest {
 

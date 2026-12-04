@@ -1,18 +1,18 @@
-package com.cts;
+package com.banking;
 
 import java.util.List;
 import java.util.Scanner;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import com.cts.exception.InvalidAmountException;
-import com.cts.exception.InvalidChoiceException;
-import com.cts.exception.NotFoundException;
-import com.cts.model.BankAccount;
-import com.cts.model.CurrentAccount;
-import com.cts.model.Customer;
-import com.cts.model.SavingsAccount;
-import com.cts.model.Transaction;
-import com.cts.operations.BankOperations;
+import com.banking.exception.InvalidAmountException;
+import com.banking.exception.InvalidChoiceException;
+import com.banking.exception.NotFoundException;
+import com.banking.model.BankAccount;
+import com.banking.model.CurrentAccount;
+import com.banking.model.Customer;
+import com.banking.model.SavingsAccount;
+import com.banking.model.Transaction;
+import com.banking.operations.BankOperations;
 
 public class BankingManagementSystem implements BankOperations{
 	static Scanner scanner = new Scanner(System.in);

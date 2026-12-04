@@ -1,4 +1,4 @@
-package com.cts.model;
+package com.banking.model;
 
 public class Transaction {
 	int transID;

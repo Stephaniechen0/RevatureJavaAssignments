@@ -1,4 +1,4 @@
-package com.cts.exception;
+package com.banking.exception;
 
 public class NotFoundException extends RuntimeException {
 	/**
