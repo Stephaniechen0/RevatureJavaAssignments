@@ -1,178 +1,233 @@
 package com.banking;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
-import java.io.ByteArrayInputStream;
-import java.io.InputStream;
-import java.util.Scanner;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.util.List;
+import java.util.UUID;
 
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 
-import com.banking.BankingManagementSystem;
-import com.banking.exception.InvalidAmountException;
+import com.banking.database.DBConnection;
+import com.banking.database.DatabaseDAO;
 import com.banking.exception.NotFoundException;
-import com.banking.model.BankAccount;
-import com.banking.model.CurrentAccount;
-import com.banking.model.Customer;
-import com.banking.model.SavingsAccount;
+import com.banking.model.Transaction;
 
 class BankingOperationsTest {
 
-    @Mock
-    private BankAccount mockedAccount;
+    private DatabaseDAO dao;
 
-    private BankingManagementSystem system;
-    private InputStream originalInput;
-
-    @BeforeAll
-    static void setupAll() {
-        System.out.println("Starting banking operation tests...");
-    }
+    private int customerId;
+    private long savingsAccount;
+    private long currentAccount;
 
     @BeforeEach
-    void setup() {
-        MockitoAnnotations.openMocks(this);
-        system = new BankingManagementSystem();
-        originalInput = System.in;
+    void setUp() throws SQLException {
 
-        BankingManagementSystem.customers.clear();
-        BankingManagementSystem.accounts.clear();
-    }
+        dao = new DatabaseDAO();
 
-    @Test
-    void testCustomerCreation() {
-        BankingManagementSystem.customers.add(
-                new Customer("Alice", "alice@email.com", "1234567890")
+        // Create a test customer
+        customerId = dao.addCustomer(
+                "Test Customer",
+                "test" + UUID.randomUUID() + "@email.com",
+                "1234567890"
         );
 
-        assertEquals(1, BankingManagementSystem.customers.size());
-        assertEquals("Alice",
-                BankingManagementSystem.customers.get(0).getName());
-        assertEquals("alice@email.com",
-                BankingManagementSystem.customers.get(0).getEmail());
-        assertEquals("1234567890",
-                BankingManagementSystem.customers.get(0).getPhone());
+        // Create test accounts
+        savingsAccount = dao.addAccount(customerId, "SAVINGS", 500.00);
+        currentAccount = dao.addAccount(customerId, "CURRENT", 0.00);
     }
 
-    @Test
-    void testCreateCurrentAccount() throws Exception {
-        Customer customer =
-                new Customer("Alice", "alice@email.com", "1234567890");
-        BankingManagementSystem.customers.add(customer);
+    @AfterEach
+    void tearDown() throws SQLException {
 
-        String input = customer.getCust_id() + "\n"
-                + "Current\n"
-                + "500\n";
+        try (Connection conn = DBConnection.getConnection()) {
 
-        BankingManagementSystem.scanner =
-                new Scanner(new ByteArrayInputStream(input.getBytes()));
+            // Delete transactions first because of foreign keys
+            String deleteTransactions =
+                    "DELETE FROM transactions WHERE account_number IN (?, ?)";
 
-        system.createBankAccount();
+            try (PreparedStatement ps = conn.prepareStatement(deleteTransactions)) {
+                ps.setLong(1, savingsAccount);
+                ps.setLong(2, currentAccount);
+                ps.executeUpdate();
+            }
 
-        assertEquals(1, BankingManagementSystem.accounts.size());
-        BankAccount account = BankingManagementSystem.accounts.get(0);
+            // Delete accounts
+            String deleteAccounts =
+                    "DELETE FROM accounts WHERE account_number IN (?, ?)";
 
-        assertTrue(account instanceof CurrentAccount);
-        assertEquals("Current", account.getAcct_type());
-        assertEquals(customer.getCust_id(), account.getCust_id());
-        assertEquals(500, account.getBalance(), 0.001);
-    }
+            try (PreparedStatement ps = conn.prepareStatement(deleteAccounts)) {
+                ps.setLong(1, savingsAccount);
+                ps.setLong(2, currentAccount);
+                ps.executeUpdate();
+            }
 
-    @Test
-    void testCreateSavingsAccount() throws Exception {
-        Customer customer =
-                new Customer("Bob", "bob@email.com", "9876543210");
-        BankingManagementSystem.customers.add(customer);
+            // Delete customer
+            String deleteCustomer =
+                    "DELETE FROM customers WHERE customer_id = ?";
 
-        String input = customer.getCust_id() + "\n"
-                + "Savings\n"
-                + "1000\n";
-
-        BankingManagementSystem.scanner =
-                new Scanner(new ByteArrayInputStream(input.getBytes()));
-
-        system.createBankAccount();
-
-        assertEquals(1, BankingManagementSystem.accounts.size());
-        BankAccount account = BankingManagementSystem.accounts.get(0);
-
-        assertTrue(account instanceof SavingsAccount);
-        assertEquals("Savings", account.getAcct_type());
-        assertEquals(customer.getCust_id(), account.getCust_id());
-        assertEquals(1000, account.getBalance(), 0.001);
-    }
-
-    @Test
-    void testSavingsAccountRejectsBalanceBelowMinimum() {
-        Customer customer =
-                new Customer("Carol", "carol@email.com", "5551234567");
-        BankingManagementSystem.customers.add(customer);
-
-        BankingManagementSystem.scanner =
-                new Scanner(new ByteArrayInputStream(
-                        (customer.getCust_id() + "\nSavings\n50\n").getBytes()
-                ));
-
-        assertThrows(InvalidAmountException.class,
-                () -> system.createBankAccount());
-
-        assertTrue(BankingManagementSystem.accounts.isEmpty());
-    }
-
-    @Test
-    void testDepositAndWithdrawOperations() {
-        BankAccount account =
-                new SavingsAccount(1, "Savings", 500);
-
-        account.depositMoney(200);
-        assertEquals(700, account.getBalance(), 0.001);
-        assertEquals(1, account.getTransactions().size());
-
-        account.withdrawMoney(100);
-        assertEquals(600, account.getBalance(), 0.001);
-        assertEquals(2, account.getTransactions().size());
-    }
-
-    @Test
-    void testCreateAccountWithUnknownCustomer() {
-        BankingManagementSystem.scanner =
-                new Scanner(new ByteArrayInputStream("999\n".getBytes()));
-
-        assertThrows(NotFoundException.class,
-                () -> system.createBankAccount());
-    }
-
-    @Test
-    void testMockedAccountDeposit() {
-        when(mockedAccount.getBalance()).thenReturn(500.0);
-
-        mockedAccount.depositMoney(100);
-
-        verify(mockedAccount).depositMoney(100);
-        assertEquals(500.0, mockedAccount.getBalance(), 0.001);
-    }
-
-    @Test
-    void testConcurrentDeposits() throws Exception {
-        BankAccount account = new SavingsAccount(1, "Savings", 500);
-        int threadCount = 100;
-        ExecutorService executor = Executors.newFixedThreadPool(10);
-
-        for (int i = 0; i < threadCount; i++) {
-            executor.submit(() -> account.depositMoney(1));
+            try (PreparedStatement ps = conn.prepareStatement(deleteCustomer)) {
+                ps.setInt(1, customerId);
+                ps.executeUpdate();
+            }
         }
+    }
 
-        executor.shutdown();
-        assertTrue(executor.awaitTermination(5, TimeUnit.SECONDS));
-        assertEquals(600, account.getBalance(), 0.001);
-        assertEquals(threadCount, account.getTransactions().size());
+    // 1. Test customer creation
+
+    @Test
+    void testCustomerCreation() throws SQLException {
+
+        assertTrue(customerId > 0);
+
+        assertNotNull(dao.getCustomerById(customerId));
+
+        assertEquals(
+                customerId,
+                dao.getCustomerById(customerId).getCust_id()
+        );
+    }
+
+    // 2. Test automatic account number generation
+
+    @Test
+    void testAccountNumberGeneration() {
+
+        assertTrue(savingsAccount > 0);
+        assertTrue(currentAccount > 0);
+
+        assertNotEquals(savingsAccount, currentAccount);
+    }
+
+    // 3. Test deposit
+
+    @Test
+    void testDepositMoney() throws SQLException {
+
+        boolean success = dao.depositMoney(savingsAccount, 100.00);
+
+        assertTrue(success);
+        assertEquals(600.00, dao.checkBalance(savingsAccount), 0.001);
+    }
+
+    // 4. Test withdrawal
+
+    @Test
+    void testWithdrawMoney() throws SQLException, NotFoundException {
+
+        boolean success = dao.withdrawMoney(savingsAccount, 100.00);
+
+        assertTrue(success);
+        assertEquals(400.00, dao.checkBalance(savingsAccount), 0.001);
+    }
+
+    // 5. Savings account cannot go below $100
+
+    @Test
+    void testSavingsMinimumBalance() throws SQLException, NotFoundException {
+
+        boolean success = dao.withdrawMoney(savingsAccount, 401.00);
+
+        assertFalse(success);
+
+        // Balance should remain unchanged
+        assertEquals(500.00, dao.checkBalance(savingsAccount), 0.001);
+    }
+
+    // 6. Current account cannot go below $0
+
+    @Test
+    void testCurrentMinimumBalance() throws SQLException, NotFoundException {
+
+        boolean success = dao.withdrawMoney(currentAccount, 1.00);
+
+        assertFalse(success);
+
+        assertEquals(0.00, dao.checkBalance(currentAccount), 0.001);
+    }
+
+    // 7. Test invalid deposit amount
+
+    @Test
+    void testInvalidDeposit() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> dao.depositMoney(savingsAccount, -50.00)
+        );
+    }
+
+    // 8. Test invalid withdrawal amount
+
+    @Test
+    void testInvalidWithdrawal() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> dao.withdrawMoney(savingsAccount, 0.00)
+        );
+    }
+
+    // 9. Test successful fund transfer
+
+    @Test
+    void testFundTransfer() throws SQLException, NotFoundException {
+
+        boolean success = dao.fundTransfer(
+                savingsAccount,
+                currentAccount,
+                100.00
+        );
+
+        assertTrue(success);
+
+        assertEquals(400.00, dao.checkBalance(savingsAccount), 0.001);
+        assertEquals(100.00, dao.checkBalance(currentAccount), 0.001);
+    }
+
+    // 10. Test insufficient balance during transfer
+
+    @Test
+    void testInsufficientBalanceTransfer() throws SQLException, NotFoundException {
+
+        boolean success = dao.fundTransfer(
+                savingsAccount,
+                currentAccount,
+                401.00
+        );
+
+        assertFalse(success);
+
+        assertEquals(500.00, dao.checkBalance(savingsAccount), 0.001);
+        assertEquals(0.00, dao.checkBalance(currentAccount), 0.001);
+    }
+
+    // 11. Test transaction history
+
+    @Test
+    void testTransactionHistory() throws SQLException {
+
+        dao.depositMoney(savingsAccount, 100.00);
+
+        List<Transaction> transactions =
+                dao.getTransactionsByAccount(savingsAccount);
+
+        assertEquals(1, transactions.size());
+
+        assertEquals("DEPOSIT", transactions.get(0).getTransType());
+        assertEquals(100.00, transactions.get(0).getAmount(), 0.001);
+    }
+
+    // 12. Test nonexistent account
+
+    @Test
+    void testAccountNotFound() throws SQLException {
+
+        assertEquals(-1.0, dao.checkBalance(9999999999L), 0.001);
     }
 }

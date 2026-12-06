@@ -1,29 +1,29 @@
 package com.banking.operations;
 
 public interface BankOperations {
-	int printMenu();
+	public int printMenu();
 
 	// 1	
-	void createCustomer();
+	public void createCustomer();
 	
 	// 2
-	void createBankAccount();
+	public void createBankAccount();
 	
 	// 3
-	void viewCustomer();
+	public void viewCustomer();
 	
 	// 4
-	void depositMoney();
+	public void depositMoney();
 	
 	// 5
-	void withdrawMoney();
+	public void withdrawMoney();
 	
 	// 6
-	void checkBalance();
+	public void checkBalance();
 	
 	// 7
-	void fundTransfer();
+	public void fundTransfer();
 		
 	// 8
-	void transactionHistory();
+	public void transactionHistory();
 }

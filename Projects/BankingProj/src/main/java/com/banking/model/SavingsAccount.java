@@ -1,7 +1,7 @@
 package com.banking.model;
 
 public class SavingsAccount extends BankAccount {	
-	public SavingsAccount(int cust_id, String acct_type, double balance) {
-		super(cust_id, acct_type, balance);
+	public SavingsAccount(long acct_num, int cust_id, double balance) {
+		super(acct_num, cust_id, "SAVINGS", balance);
 	}
 }
