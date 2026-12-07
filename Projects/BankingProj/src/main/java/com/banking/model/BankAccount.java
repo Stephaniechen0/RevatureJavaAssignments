@@ -1,12 +1,14 @@
 package com.banking.model;
 
+import java.math.BigDecimal;
+
 public class BankAccount {
     private int cust_id;
     private long acct_num;
-    private double balance;
+    private BigDecimal balance;
     private String acct_type;
 
-    public BankAccount(long acct_num, int cust_id, String acct_type, double balance) {
+    public BankAccount(long acct_num, int cust_id, String acct_type, BigDecimal balance) {
         this.acct_num = acct_num;
         this.cust_id = cust_id;
         this.acct_type = acct_type;
@@ -37,11 +39,11 @@ public class BankAccount {
         this.acct_type = acct_type;
     }
 
-    public double getBalance() {
+    public BigDecimal getBalance() {
         return balance;
     }
 
-    public void setBalance(double balance) {
+    public void setBalance(BigDecimal balance) {
         this.balance = balance;
     }
 }

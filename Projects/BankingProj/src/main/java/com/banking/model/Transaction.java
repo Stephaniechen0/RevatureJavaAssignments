@@ -1,18 +1,18 @@
-
 package com.banking.model;
 
 import java.sql.Timestamp;
+import java.math.BigDecimal;
 
 public class Transaction {
 
     int transID;
     long accountNumber;
     String transType;
-    double amount;
+    BigDecimal amount;
     Timestamp transactionDate;
 
     public Transaction(int transID, long accountNumber, String transType,
-            double amount, Timestamp transactionDate) {
+            BigDecimal amount, Timestamp transactionDate) {
 
         this.transID = transID;
         this.accountNumber = accountNumber;
@@ -33,7 +33,7 @@ public class Transaction {
         return transType;
     }
 
-    public double getAmount() {
+    public BigDecimal getAmount() {
         return amount;
     }
 

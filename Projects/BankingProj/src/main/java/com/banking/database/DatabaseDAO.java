@@ -1,4 +1,3 @@
-
 package com.banking.database;
 
 import java.sql.Connection;
@@ -6,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -62,7 +62,7 @@ public class DatabaseDAO {
         return null;
     }
 
-    public long addAccount(int customerId, String accountType, double balance) throws SQLException {
+    public long addAccount(int customerId, String accountType, BigDecimal balance) throws SQLException {
         String sql = "INSERT INTO accounts (customer_id, account_type, balance) "
                    + "VALUES (?, ?, ?)";
 
@@ -71,7 +71,7 @@ public class DatabaseDAO {
 
             statement.setInt(1, customerId);
             statement.setString(2, accountType.toUpperCase(Locale.ROOT));
-            statement.setDouble(3, balance);
+            statement.setBigDecimal(3, balance);
 
             statement.executeUpdate();
             
@@ -85,8 +85,11 @@ public class DatabaseDAO {
         throw new SQLException("Creating account failed. No account number was generated.");
     }
 
-    public boolean depositMoney(long accountNumber, double amount) throws SQLException {
-        if (amount <= 0) {
+    public boolean depositMoney(long accountNumber, BigDecimal amount) throws SQLException {
+        if (amount == null) {
+            throw new IllegalArgumentException("Deposit amount cannot be null.");
+        }
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Deposit amount must be greater than zero.");
         }
 
@@ -101,7 +104,7 @@ public class DatabaseDAO {
             try (PreparedStatement updateStatement = conn.prepareStatement(updateSql);
                  PreparedStatement insertStatement = conn.prepareStatement(insertSql)) {
 
-                updateStatement.setDouble(1, amount);
+                updateStatement.setBigDecimal(1, amount);
                 updateStatement.setLong(2, accountNumber);
 
                 int rowsUpdated = updateStatement.executeUpdate();
@@ -114,7 +117,7 @@ public class DatabaseDAO {
                 // Record transaction
                 insertStatement.setLong(1, accountNumber);
                 insertStatement.setString(2, "DEPOSIT");
-                insertStatement.setDouble(3, amount);
+                insertStatement.setBigDecimal(3, amount);
 
                 insertStatement.executeUpdate();
 
@@ -128,8 +131,11 @@ public class DatabaseDAO {
         }
     }
 
-    public boolean withdrawMoney(long accountNumber, double amount) throws SQLException, NotFoundException {
-        if (amount <= 0) {
+    public boolean withdrawMoney(long accountNumber, BigDecimal amount) throws SQLException, NotFoundException {
+        if (amount == null) {
+            throw new IllegalArgumentException("Withdrawal amount cannot be null.");
+        }
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Withdrawal amount must be greater than zero.");
         }
 
@@ -150,10 +156,10 @@ public class DatabaseDAO {
                  PreparedStatement insertStatement = conn.prepareStatement(insertSql);
                  PreparedStatement checkStatement = conn.prepareStatement(checkSql)) {
 
-                updateStatement.setDouble(1, amount);
+                updateStatement.setBigDecimal(1, amount);
                 updateStatement.setLong(2, accountNumber);
-                updateStatement.setDouble(3, amount);
-                updateStatement.setDouble(4, amount);
+                updateStatement.setBigDecimal(3, amount);
+                updateStatement.setBigDecimal(4, amount);
 
                 int rowsUpdated = updateStatement.executeUpdate();
 
@@ -173,7 +179,7 @@ public class DatabaseDAO {
                 // Record transaction
                 insertStatement.setLong(1, accountNumber);
                 insertStatement.setString(2, "WITHDRAW");
-                insertStatement.setDouble(3, amount);
+                insertStatement.setBigDecimal(3, amount);
 
                 insertStatement.executeUpdate();
 
@@ -186,9 +192,15 @@ public class DatabaseDAO {
         }
     }
 
-	public boolean fundTransfer(long senderAccount, long receiverAccount, double amount) throws SQLException, NotFoundException {
-	    if (amount <= 0) {
+	public boolean fundTransfer(long senderAccount, long receiverAccount, BigDecimal amount) throws SQLException, NotFoundException {
+	    if (amount == null) {
+	        throw new IllegalArgumentException("Transfer amount cannot be null.");
+	    }
+	    if (amount.compareTo(BigDecimal.ZERO) <= 0) {
 	        throw new IllegalArgumentException("Transfer amount must be greater than zero.");
+	    }
+	    if (senderAccount == receiverAccount) {
+	        throw new IllegalArgumentException("Sender and receiver accounts must be different.");
 	    }
 	
 	    String withdrawSql = "UPDATE accounts SET balance = balance - ? "
@@ -233,10 +245,10 @@ public class DatabaseDAO {
 	            }
 	
 	            // Withdraw first
-	            withdrawStatement.setDouble(1, amount);
+	            withdrawStatement.setBigDecimal(1, amount);
 	            withdrawStatement.setLong(2, senderAccount);
-	            withdrawStatement.setDouble(3, amount);
-	            withdrawStatement.setDouble(4, amount);
+	            withdrawStatement.setBigDecimal(3, amount);
+	            withdrawStatement.setBigDecimal(4, amount);
 	
 	            int rowsWithdrawn = withdrawStatement.executeUpdate();
 	            if (rowsWithdrawn == 0) {
@@ -245,7 +257,7 @@ public class DatabaseDAO {
 	            }
 	
 	            // Deposit second
-	            depositStatement.setDouble(1, amount);
+	            depositStatement.setBigDecimal(1, amount);
 	            depositStatement.setLong(2, receiverAccount);
 	
 	            int rowsDeposited = depositStatement.executeUpdate();
@@ -257,14 +269,14 @@ public class DatabaseDAO {
 	            // Record transaction: sender w/ reference number
 	            insertStatement.setLong(1, senderAccount);
 	            insertStatement.setString(2, "WITHDRAW");
-	            insertStatement.setDouble(3, amount);
+	            insertStatement.setBigDecimal(3, amount);
 	            insertStatement.setString(4, referenceNumber);
 	            insertStatement.executeUpdate();
 	
 	            // Record transaction: receiver w/ reference number
 	            insertStatement.setLong(1, receiverAccount);
 	            insertStatement.setString(2, "DEPOSIT");
-	            insertStatement.setDouble(3, amount);
+	            insertStatement.setBigDecimal(3, amount);
 	            insertStatement.setString(4, referenceNumber);
 	            insertStatement.executeUpdate();
 	
@@ -278,50 +290,50 @@ public class DatabaseDAO {
 	    }
 	}
 
-    public double checkBalance(long accountNumber) throws SQLException {
-    	String sql = "SELECT balance FROM accounts WHERE account_number = ?";
-    	
-    	try (Connection conn = DBConnection.getConnection();
-                PreparedStatement statement = conn.prepareStatement(sql)) {
+    public BigDecimal checkBalance(long accountNumber) throws SQLException {
+        String sql = "SELECT balance FROM accounts WHERE account_number = ?";
 
-               statement.setLong(1, accountNumber);
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement statement = conn.prepareStatement(sql)) {
 
-               try (ResultSet rs = statement.executeQuery()) {
-                   if (rs.next()) {
-                       return rs.getDouble("balance");
-                   }
-               }
-           }
+            statement.setLong(1, accountNumber);
 
-           return -1;
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getBigDecimal("balance");
+                }
+            }
+        }
+
+        return null;
     }
 
     public List<Transaction> getTransactionsByAccount(long accountNumber) throws SQLException {
-    	List<Transaction> transactions = new ArrayList<>();
+        List<Transaction> transactions = new ArrayList<>();
 
-    	String sql = "SELECT * FROM transactions WHERE account_number = ?";
-    	
-    	try (Connection conn = DBConnection.getConnection();
-                PreparedStatement statement = conn.prepareStatement(sql)) {
-    		
-    		statement.setLong(1, accountNumber);
-    		
-    		try (ResultSet rs = statement.executeQuery()) {
-    			 while (rs.next()) {
-	                Transaction transaction = new Transaction(
-	                    rs.getInt("transaction_id"),
-	                    rs.getLong("account_number"),
-	                    rs.getString("transaction_type"),
-	                    rs.getDouble("amount"),
-	                    rs.getTimestamp("transaction_date")
-	                );
+        String sql = "SELECT * FROM transactions WHERE account_number = ?";
 
-	                transactions.add(transaction);
-	            }
-    		}
-    	}
-    	
-    	return transactions;
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement statement = conn.prepareStatement(sql)) {
+
+            statement.setLong(1, accountNumber);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    Transaction transaction = new Transaction(
+                        rs.getInt("transaction_id"),
+                        rs.getLong("account_number"),
+                        rs.getString("transaction_type"),
+                        rs.getBigDecimal("amount"),
+                        rs.getTimestamp("transaction_date")
+                    );
+
+                    transactions.add(transaction);
+                }
+            }
+        }
+
+        return transactions;
     }
 
 

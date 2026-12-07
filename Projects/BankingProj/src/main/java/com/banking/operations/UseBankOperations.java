@@ -1,13 +1,13 @@
 package com.banking.operations;
 
 import java.sql.SQLException;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Scanner;
 
 import com.banking.exception.InvalidAmountException;
 import com.banking.exception.InvalidChoiceException;
 import com.banking.exception.NotFoundException;
-import com.banking.model.BankAccount;
 import com.banking.model.CurrentAccount;
 import com.banking.model.Customer;
 import com.banking.model.SavingsAccount;
@@ -113,19 +113,19 @@ public class UseBankOperations implements BankOperations {
 	        return;
 	    }
 	
-	    double balance;
+	    BigDecimal balance;
 	    try {
 	        System.out.println("Enter starting balance: ");
-	        balance = Double.parseDouble(scanner.nextLine().trim());
+	        balance = new BigDecimal(scanner.nextLine().trim());
 	    } catch (NumberFormatException e) {
 	        System.out.println("Input must be a valid number, invalid starting balance.");
 	        return;
 	    }
 	
-	    if (accountType.equalsIgnoreCase("Savings") && balance < 100) {
+	    if (accountType.equalsIgnoreCase("Savings") && balance.compareTo(new BigDecimal("100")) < 0) {
 	        throw new InvalidAmountException("Starting balance must be at least $100.");
 	    }
-	    if (accountType.equalsIgnoreCase("Current") && balance < 0) {
+	    if (accountType.equalsIgnoreCase("Current") && balance.compareTo(BigDecimal.ZERO) < 0) {
 	        throw new InvalidAmountException("Starting balance must be at least $0.");
 	    }
 	
@@ -189,17 +189,17 @@ public class UseBankOperations implements BankOperations {
 	        return;
 	    }
 
-	    double deposit = 0;
+	    BigDecimal deposit = BigDecimal.ZERO;
 
 	    try {
 	        System.out.println("Enter amount to deposit: ");
-	        deposit = Double.parseDouble(scanner.nextLine().trim());
+	        deposit = new BigDecimal(scanner.nextLine().trim());
 	    } catch (NumberFormatException e) {
 	        System.out.println("Input must be a number, invalid amount to deposit.");
 	        return;
 	    }
 
-	    if (deposit <= 0) {
+	    if (deposit.compareTo(BigDecimal.ZERO) <= 0) {
 	        throw new InvalidAmountException("Amount must be greater than 0.");
 	    }
 
@@ -229,16 +229,16 @@ public class UseBankOperations implements BankOperations {
 	        return;
 	    }
 	
-	    double withdraw = 0;
+	    BigDecimal withdraw = BigDecimal.ZERO;
 	    try {
 	        System.out.println("Enter amount to withdraw: ");
-	        withdraw = Double.parseDouble(scanner.nextLine().trim());
+	        withdraw = new BigDecimal(scanner.nextLine().trim());
 	    } catch (NumberFormatException e) {
 	        System.out.println("Input must be a valid number, invalid amount to withdraw.");
 	        return;
 	    }
 	
-	    if (withdraw <= 0) {
+	    if (withdraw.compareTo(BigDecimal.ZERO) <= 0) {
 	        throw new InvalidAmountException("Amount must be greater than 0.");
 	    }
 	
@@ -270,7 +270,7 @@ public class UseBankOperations implements BankOperations {
 		
 		DatabaseDAO dao = new DatabaseDAO();
 		
-		double balance = -1;
+		BigDecimal balance = null;
 		try {
 		    balance = dao.checkBalance(acct_num);
 		} catch (SQLException e) {
@@ -278,7 +278,7 @@ public class UseBankOperations implements BankOperations {
 		    return;
 		}
 		
-		if (balance == -1) {
+		if (balance == null) {
 		    throw new NotFoundException("Bank account with ID " + acct_num + " not found.");
 		}
 		
@@ -309,16 +309,16 @@ public class UseBankOperations implements BankOperations {
 			return;
 		}
 		
-		double transfer = 0;
+		BigDecimal transfer = BigDecimal.ZERO;
 		try {
 			System.out.println("Enter amount to transfer: ");
-			transfer = Double.parseDouble(scanner.nextLine().trim());
+			transfer = new BigDecimal(scanner.nextLine().trim());
 		} catch (NumberFormatException e) {
 			System.out.println("Input must be double, invalid amount to deposit.");
 			return;
 		}
 		
-		if (transfer <= 0) {
+		if (transfer.compareTo(BigDecimal.ZERO) <= 0) {
 			throw new InvalidAmountException("Amount must be greater than 0.");
 		}
 		
@@ -354,8 +354,8 @@ public class UseBankOperations implements BankOperations {
 		DatabaseDAO dao = new DatabaseDAO();
 		
 		try {
-			double balance = dao.checkBalance(acct_num);
-			if (balance == -1) {
+			BigDecimal balance = dao.checkBalance(acct_num);
+			if (balance == null) {
 				throw new NotFoundException("Bank account with ID " + acct_num + " not found.");
 			}
 			
