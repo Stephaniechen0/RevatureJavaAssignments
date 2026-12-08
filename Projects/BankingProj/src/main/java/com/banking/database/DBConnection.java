@@ -7,6 +7,7 @@ import java.io.InputStream;
 import java.io.IOException;
 import java.util.Properties;
 
+// used to connect db.properties
 public class DBConnection {
     private static Properties properties = new Properties();
 

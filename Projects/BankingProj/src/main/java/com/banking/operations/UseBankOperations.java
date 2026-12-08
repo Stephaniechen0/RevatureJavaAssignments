@@ -5,6 +5,9 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Scanner;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.banking.database.DatabaseDTO;
 import com.banking.exception.InvalidAmountException;
 import com.banking.exception.InvalidChoiceException;
@@ -18,6 +21,7 @@ import com.banking.model.Transaction;
 
 public class UseBankOperations implements BankOperations {
 	private Scanner scanner = new Scanner(System.in);
+	private static final Logger LOGGER = LoggerFactory.getLogger(UseBankOperations.class);
 	
 	@Override
 	public int printMenu() throws InvalidChoiceException {
@@ -216,6 +220,7 @@ public class UseBankOperations implements BankOperations {
 	            throw new InvalidAccountException("Bank account with ID " + acct_num + " not found.");
 	        }
 	        System.out.println("Successfully deposited $" + deposit + " into account " + acct_num + ". Balance is now $" + dao.checkBalance(acct_num) + ".");
+	        LOGGER.info("Deposited ${} into account {}", deposit, acct_num);
 	    } catch (SQLException e) {
 	        System.out.println("Database error: " + e.getMessage());
 	    }
@@ -255,6 +260,7 @@ public class UseBankOperations implements BankOperations {
 	            throw new InsufficientBalanceException("Insufficient balance for this withdrawal.");
 	        }
 	        System.out.println("Withdrawal of $" + withdraw + " from account " + acct_num + " was successful. Balance is now $" + dao.checkBalance(acct_num) + ".");
+	        LOGGER.info("Withdrew ${} from account {}", withdraw, acct_num);
 	    } catch (SQLException e) {
 	        System.out.println("Database error while processing withdrawal: " + e.getMessage());
 	    }
@@ -335,6 +341,7 @@ public class UseBankOperations implements BankOperations {
 			    throw new InsufficientBalanceException("Insufficient balance for transfer.");
 			}
 	        System.out.println("Transfer of $" + transfer + " from account " + sender_num + " to account " + receiver_num + " was successful!");
+	        LOGGER.info("Transferred ${} from account {} to account {}", transfer, sender_num, receiver_num);
 			
 		} catch (SQLException e) {
 	        System.out.println("Database error while processing transfer: " + e.getMessage());
@@ -368,10 +375,11 @@ public class UseBankOperations implements BankOperations {
 	            return;
 			}
 			
-			for (Transaction t : transactions) {
-	            System.out.println(t);
-	            System.out.println("-------------------------");
-	        }
+			// Using streams
+			transactions.stream().forEach(t -> {
+		        System.out.println(t);
+		        System.out.println("-------------------------");
+		    });
 		} catch (SQLException e) {
 	        System.out.println("Database error while retrieving transaction history: " + e.getMessage());
 	    }

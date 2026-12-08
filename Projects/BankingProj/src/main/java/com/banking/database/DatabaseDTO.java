@@ -295,6 +295,7 @@ public class DatabaseDTO {
     public BigDecimal checkBalance(long accountNumber) throws SQLException {
         String sql = "SELECT balance FROM accounts WHERE account_number = ?";
 
+        // checks balance for an account
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
 
@@ -315,6 +316,7 @@ public class DatabaseDTO {
 
         String sql = "SELECT * FROM transactions WHERE account_number = ?";
 
+        // get transactions database associated with an account
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
 

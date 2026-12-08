@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS accounts (
 		OR
 		(account_type = 'CURRENT' AND balance >= 0.00)
 	)
-);
+) AUTO_INCREMENT = 1000000000;
 
 CREATE TABLE IF NOT EXISTS transactions (
 	transaction_id INT PRIMARY KEY AUTO_INCREMENT,
