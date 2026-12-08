@@ -15,6 +15,10 @@ public class BankAccount {
         this.balance = balance;
     }
 
+    public BankAccount(long acct_num) {
+        this(acct_num, 0, null, null);
+    }
+
     public int getCust_id() {
         return cust_id;
     }
@@ -45,5 +49,17 @@ public class BankAccount {
 
     public void setBalance(BigDecimal balance) {
         this.balance = balance;
+    }
+
+    public long getAccountNumber() {
+        return acct_num;
+    }
+
+    public int getCustomerId() {
+        return cust_id;
+    }
+
+    public String getAccountType() {
+        return acct_type;
     }
 }

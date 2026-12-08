@@ -14,10 +14,13 @@ import java.util.UUID;
 import com.banking.exception.InvalidAccountException;
 import com.banking.exception.InsufficientBalanceException;
 import com.banking.exception.NotFoundException;
+import com.banking.model.BankAccount;
 import com.banking.model.Customer;
 import com.banking.model.Transaction;
 
 public class DatabaseDAO {
+    // Handles customer and account database operations, including money transactions.
+
     public int addCustomer(String name, String email, String phone) throws SQLException {
         String sql = "INSERT INTO customers (customer_name, email, phone) VALUES (?, ?, ?)";
 
@@ -64,28 +67,47 @@ public class DatabaseDAO {
         return null;
     }
 
+    public long addAccount(BankAccount account) throws SQLException {
+        if (account == null) {
+            throw new IllegalArgumentException("Account cannot be null.");
+        }
+
+        // Inserts the account and stores the generated number in the account object.
+        long generatedNumber = addAccount(
+            account.getCustomerId(),
+            account.getAccountType(),
+            account.getBalance()
+        );
+        account.setAcct_num(generatedNumber);
+        return generatedNumber;
+    }
+
+    // Inserts account fields directly and returns the generated account number.
     public long addAccount(int customerId, String accountType, BigDecimal balance) throws SQLException {
-    // creating account dto to pass as parameter instead of all of these
-    // passing account objects
+        if (accountType == null) {
+            throw new IllegalArgumentException("Account type cannot be null.");
+        }
+        if (balance == null) {
+            throw new IllegalArgumentException("Starting balance cannot be null.");
+        }
+
         String sql = "INSERT INTO accounts (customer_id, account_type, balance) VALUES (?, ?, ?)";
 
-        // Returns the generated account ID after successful creation
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             statement.setInt(1, customerId);
             statement.setString(2, accountType.toUpperCase(Locale.ROOT));
             statement.setBigDecimal(3, balance);
-
             statement.executeUpdate();
-            
+
             try (ResultSet rs = statement.getGeneratedKeys()) {
                 if (rs.next()) {
                     return rs.getLong(1);
                 }
             }
         }
-        
+
         throw new SQLException("Creating account failed. No account number was generated.");
     }
 
@@ -196,6 +218,7 @@ public class DatabaseDAO {
         }
     }
 
+	// Transfers money as one database transaction and records both sides with the same reference.
 	public boolean fundTransfer(long senderAccount, long receiverAccount, BigDecimal amount) throws SQLException, NotFoundException {
 	    if (amount == null) {
 	        throw new IllegalArgumentException("Transfer amount cannot be null.");
@@ -342,5 +365,24 @@ public class DatabaseDAO {
         return transactions;
     }
 
+    // Overloaded methods for backward compatibility
+    public boolean depositMoney(BankAccount account, BigDecimal amount) throws SQLException {
+        return depositMoney(account.getAccountNumber(), amount);
+    }
 
+    public boolean withdrawMoney(BankAccount account, BigDecimal amount) throws SQLException, NotFoundException {
+        return withdrawMoney(account.getAccountNumber(), amount);
+    }
+
+    public boolean fundTransfer(BankAccount sender, BankAccount receiver, BigDecimal amount) throws SQLException, NotFoundException {
+        return fundTransfer(sender.getAccountNumber(), receiver.getAccountNumber(), amount);
+    }
+
+    public BigDecimal checkBalance(BankAccount account) throws SQLException {
+        return checkBalance(account.getAccountNumber());
+    }
+
+    public List<Transaction> getTransactionsByAccount(BankAccount account) throws SQLException {
+        return getTransactionsByAccount(account.getAccountNumber());
+    }
 }

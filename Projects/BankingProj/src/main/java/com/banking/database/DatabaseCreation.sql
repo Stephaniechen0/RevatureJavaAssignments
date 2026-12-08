@@ -46,3 +46,6 @@ CREATE TABLE IF NOT EXISTS transactions (
 );
 
 SHOW TABLES;
+SELECT * FROM accounts;
+SELECT * FROM customers;
+SELECT * FROM transactions;

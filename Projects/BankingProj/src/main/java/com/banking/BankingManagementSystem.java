@@ -9,6 +9,7 @@ import com.banking.operations.BankOperations;
 import com.banking.operations.UseBankOperations;
 
 public class BankingManagementSystem {
+	// Starts the banking menu and sends each menu choice to the operation class.
 	public static void main(String[] args) {
 		BankOperations bms = new UseBankOperations();
 		
@@ -22,8 +23,10 @@ public class BankingManagementSystem {
 				continue;
 			}
 				
+			// Routes the selected menu choice to the matching banking operation.
 			switch (choice) {
 				case 1:
+					// Customer values are validated inside UseBankOperations before reaching this method.
 					bms.createCustomer();
 					break;
 				case 2:
@@ -32,6 +35,8 @@ public class BankingManagementSystem {
 					} catch (NotFoundException e) {
 						System.out.println(e.getMessage());
 					} catch (InvalidAmountException e) {
+						System.out.println(e.getMessage());
+					} catch (IllegalArgumentException e) {
 						System.out.println(e.getMessage());
 					}
 					break;
@@ -51,6 +56,8 @@ public class BankingManagementSystem {
 						System.out.println(e.getMessage());
 					} catch (InvalidAccountException e) {
 						System.out.println(e.getMessage());
+					} catch (IllegalArgumentException e) {
+						System.out.println(e.getMessage());
 					}
 					break;
 				case 5:
@@ -64,6 +71,8 @@ public class BankingManagementSystem {
 						System.out.println(e.getMessage());
 					} catch (InsufficientBalanceException e) {
 						System.out.println(e.getMessage());
+					} catch (IllegalArgumentException e) {
+						System.out.println(e.getMessage());
 					}
 					break;
 				case 6:
@@ -72,6 +81,8 @@ public class BankingManagementSystem {
 					} catch (NotFoundException e) {
 						System.out.println(e.getMessage());
 					} catch (InvalidAccountException e) {
+						System.out.println(e.getMessage());
+					} catch (IllegalArgumentException e) {
 						System.out.println(e.getMessage());
 					}
 					break;
@@ -85,6 +96,8 @@ public class BankingManagementSystem {
 					} catch (InvalidAccountException e) {
 						System.out.println(e.getMessage());
 					} catch (InsufficientBalanceException e) {
+						System.out.println(e.getMessage());
+					} catch (IllegalArgumentException e) {
 						System.out.println(e.getMessage());
 					}
 					break;
