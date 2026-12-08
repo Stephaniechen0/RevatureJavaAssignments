@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Scanner;
 
-import com.banking.database.DatabaseDAO;
+import com.banking.database.DatabaseDTO;
 import com.banking.exception.InvalidAmountException;
 import com.banking.exception.InvalidChoiceException;
 import com.banking.exception.NotFoundException;
@@ -70,7 +70,7 @@ public class UseBankOperations implements BankOperations {
 		System.out.println("Enter phone number: ");
 		phone = scanner.nextLine();
 		
-		DatabaseDAO dao = new DatabaseDAO();
+		DatabaseDTO dao = new DatabaseDTO();
 		
 		try {
 		    int customerId = dao.addCustomer(name, email, phone);
@@ -93,7 +93,7 @@ public class UseBankOperations implements BankOperations {
 	        return;
 	    }
 	
-	    DatabaseDAO dao = new DatabaseDAO();
+	    DatabaseDTO dao = new DatabaseDTO();
 	
 	    try {
 	        Customer customer = dao.getCustomerById(cust_id);
@@ -165,7 +165,7 @@ public class UseBankOperations implements BankOperations {
 	        return;
 	    }
 
-	    DatabaseDAO dao = new DatabaseDAO();
+	    DatabaseDTO dao = new DatabaseDTO();
 	    
 	    try {
 	        Customer c = dao.getCustomerById(cust_id);
@@ -208,7 +208,7 @@ public class UseBankOperations implements BankOperations {
 	        throw new InvalidAmountException("Amount must be greater than 0.");
 	    }
 
-	    DatabaseDAO dao = new DatabaseDAO();
+	    DatabaseDTO dao = new DatabaseDTO();
 
 	    try {
 	        boolean success = dao.depositMoney(acct_num, deposit);
@@ -247,7 +247,7 @@ public class UseBankOperations implements BankOperations {
 	        throw new InvalidAmountException("Amount must be greater than 0.");
 	    }
 	
-	    DatabaseDAO dao = new DatabaseDAO();
+	    DatabaseDTO dao = new DatabaseDTO();
 	
 	    try {
 	        boolean success = dao.withdrawMoney(acct_num, withdraw);
@@ -273,7 +273,7 @@ public class UseBankOperations implements BankOperations {
 			return;
 		}
 		
-		DatabaseDAO dao = new DatabaseDAO();
+		DatabaseDTO dao = new DatabaseDTO();
 		
 		BigDecimal balance = null;
 		try {
@@ -327,7 +327,7 @@ public class UseBankOperations implements BankOperations {
 			throw new InvalidAmountException("Amount must be greater than 0.");
 		}
 		
-		DatabaseDAO dao = new DatabaseDAO();
+		DatabaseDTO dao = new DatabaseDTO();
 		
 		try {
 			boolean success = dao.fundTransfer(sender_num, receiver_num, transfer);
@@ -354,7 +354,7 @@ public class UseBankOperations implements BankOperations {
 			return;
 		}
 		
-		DatabaseDAO dao = new DatabaseDAO();
+		DatabaseDTO dao = new DatabaseDTO();
 		
 		try {
 			BigDecimal balance = dao.checkBalance(acct_num);

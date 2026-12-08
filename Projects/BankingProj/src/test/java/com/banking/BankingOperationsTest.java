@@ -22,13 +22,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
 import com.banking.database.DBConnection;
-import com.banking.database.DatabaseDAO;
+import com.banking.database.DatabaseDTO;
 import com.banking.exception.NotFoundException;
 import com.banking.model.Transaction;
 
 class BankingOperationsTest {
 
-    private DatabaseDAO dao;
+    private DatabaseDTO dao;
 
     private int customerId;
     private long savingsAccount;
@@ -37,7 +37,7 @@ class BankingOperationsTest {
     @BeforeEach
     void setUp() throws SQLException {
 
-        dao = new DatabaseDAO();
+        dao = new DatabaseDTO();
 
         // Create a test customer
         customerId = dao.addCustomer(

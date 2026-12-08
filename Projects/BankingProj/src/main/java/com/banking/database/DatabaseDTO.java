@@ -17,11 +17,11 @@ import com.banking.exception.NotFoundException;
 import com.banking.model.Customer;
 import com.banking.model.Transaction;
 
-public class DatabaseDAO {
+public class DatabaseDTO {
     public int addCustomer(String name, String email, String phone) throws SQLException {
         String sql = "INSERT INTO customers (customer_name, email, phone) VALUES (?, ?, ?)";
 
-        // Returns the generated customer ID after successfully inserting the customer.
+        // Returns the generated customer ID after successfully inserting
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
@@ -65,9 +65,9 @@ public class DatabaseDAO {
     }
 
     public long addAccount(int customerId, String accountType, BigDecimal balance) throws SQLException {
-        String sql = "INSERT INTO accounts (customer_id, account_type, balance) "
-                   + "VALUES (?, ?, ?)";
+        String sql = "INSERT INTO accounts (customer_id, account_type, balance) VALUES (?, ?, ?)";
 
+        // Returns the generated account ID after successful creation
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
@@ -96,10 +96,9 @@ public class DatabaseDAO {
         }
 
         String updateSql = "UPDATE accounts SET balance = balance + ? WHERE account_number = ?";
-        String insertSql = "INSERT INTO transactions "
-                         + "(account_number, transaction_type, amount) VALUES (?, ?, ?)";
+        String insertSql = "INSERT INTO transactions (account_number, transaction_type, amount) VALUES (?, ?, ?)";
 
-        // Update the balance, then record the transaction.
+        // Update the balance, then record the transaction
         try (Connection conn = DBConnection.getConnection()) {
             conn.setAutoCommit(false);
 
@@ -111,6 +110,7 @@ public class DatabaseDAO {
 
                 int rowsUpdated = updateStatement.executeUpdate();
 
+                // Checks if account exists
                 if (rowsUpdated == 0) {
                     conn.rollback();
                     throw new InvalidAccountException("Bank account " + accountNumber + " not found.");

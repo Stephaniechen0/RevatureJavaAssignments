@@ -11,9 +11,7 @@ public class Transaction {
     BigDecimal amount;
     Timestamp transactionDate;
 
-    public Transaction(int transID, long accountNumber, String transType,
-            BigDecimal amount, Timestamp transactionDate) {
-
+    public Transaction(int transID, long accountNumber, String transType, BigDecimal amount, Timestamp transactionDate) {
         this.transID = transID;
         this.accountNumber = accountNumber;
         this.transType = transType;

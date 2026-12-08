@@ -11,23 +11,17 @@ public class DBConnection {
     private static Properties properties = new Properties();
 
     static {
-        try (InputStream input = DBConnection.class
-                .getClassLoader()
-                .getResourceAsStream("db.properties")) {
-
+        try (InputStream input = DBConnection.class.getClassLoader().getResourceAsStream("db.properties")) {
             if (input == null) {
                 throw new RuntimeException("db.properties not found");
             }
-
             properties.load(input);
-
         } catch (IOException e) {
             throw new RuntimeException("Failed to load database properties", e);
         }
     }
 
     public static Connection getConnection() throws SQLException {
-
         return DriverManager.getConnection(
             properties.getProperty("db.url"),
             properties.getProperty("db.username"),
