@@ -17,7 +17,7 @@ import com.banking.exception.NotFoundException;
 import com.banking.model.Customer;
 import com.banking.model.Transaction;
 
-public class DatabaseDTO {
+public class DatabaseDAO {
     public int addCustomer(String name, String email, String phone) throws SQLException {
         String sql = "INSERT INTO customers (customer_name, email, phone) VALUES (?, ?, ?)";
 
@@ -65,6 +65,8 @@ public class DatabaseDTO {
     }
 
     public long addAccount(int customerId, String accountType, BigDecimal balance) throws SQLException {
+    // creating account dto to pass as parameter instead of all of these
+    // passing account objects
         String sql = "INSERT INTO accounts (customer_id, account_type, balance) VALUES (?, ?, ?)";
 
         // Returns the generated account ID after successful creation

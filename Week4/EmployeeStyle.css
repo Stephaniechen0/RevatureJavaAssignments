@@ -1,0 +1,18 @@
+body {
+    background-color: rgb(52, 53, 54);
+    color: rgb(255, 255, 255);
+}
+
+h1 {
+    text-align: center;
+}
+
+p {
+    font-size: 18px;
+}
+
+button {
+    margin-top: 15px;
+    margin-right: 10px;
+    padding: 10px 20px;
+}
