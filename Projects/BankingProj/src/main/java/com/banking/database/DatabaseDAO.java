@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
+import com.banking.exception.InvalidAccountException;
+import com.banking.exception.InsufficientBalanceException;
 import com.banking.exception.NotFoundException;
 import com.banking.model.Customer;
 import com.banking.model.Transaction;
@@ -111,7 +113,7 @@ public class DatabaseDAO {
 
                 if (rowsUpdated == 0) {
                     conn.rollback();
-                    return false;
+                    throw new InvalidAccountException("Bank account " + accountNumber + " not found.");
                 }
 
                 // Record transaction
@@ -169,10 +171,10 @@ public class DatabaseDAO {
                     try (ResultSet rs = checkStatement.executeQuery()) {
                         if (rs.next()) {
                             conn.rollback();
-                            return false; // Account exists, but balance is insufficient.
+                            throw new InsufficientBalanceException("Insufficient balance for withdrawal.");
                         }
                         conn.rollback();
-                        throw new NotFoundException("Account not found.");
+                        throw new InvalidAccountException("Bank account " + accountNumber + " not found.");
                     }
                 }
 
@@ -230,7 +232,7 @@ public class DatabaseDAO {
 	            try (ResultSet rs = checkStatement.executeQuery()) {
 	                if (!rs.next()) {
 	                    conn.rollback();
-	                    throw new NotFoundException("Sender account not found.");
+	                    throw new InvalidAccountException("Sender account " + senderAccount + " not found.");
 	                }
 	            }
 	
@@ -240,7 +242,7 @@ public class DatabaseDAO {
 	            try (ResultSet rs = checkStatement.executeQuery()) {
 	                if (!rs.next()) {
 	                    conn.rollback();
-	                    throw new NotFoundException("Receiver account not found.");
+	                    throw new InvalidAccountException("Receiver account " + receiverAccount + " not found.");
 	                }
 	            }
 	
@@ -253,7 +255,7 @@ public class DatabaseDAO {
 	            int rowsWithdrawn = withdrawStatement.executeUpdate();
 	            if (rowsWithdrawn == 0) {
 	                conn.rollback();
-	                return false; // Insufficient balance.
+	                throw new InsufficientBalanceException("Insufficient balance for transfer.");
 	            }
 	
 	            // Deposit second
@@ -263,7 +265,7 @@ public class DatabaseDAO {
 	            int rowsDeposited = depositStatement.executeUpdate();
 	            if (rowsDeposited == 0) {
 	                conn.rollback();
-	                throw new NotFoundException("Receiver account not found.");
+	                throw new InvalidAccountException("Receiver account " + receiverAccount + " not found.");
 	            }
 	
 	            // Record transaction: sender w/ reference number

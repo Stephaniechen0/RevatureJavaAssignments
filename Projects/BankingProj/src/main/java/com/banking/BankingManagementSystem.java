@@ -1,10 +1,12 @@
 package com.banking;
 
+import com.banking.exception.InvalidAccountException;
 import com.banking.exception.InvalidAmountException;
 import com.banking.exception.InvalidChoiceException;
+import com.banking.exception.InsufficientBalanceException;
 import com.banking.exception.NotFoundException;
-import com.banking.operations.UseBankOperations;
 import com.banking.operations.BankOperations;
+import com.banking.operations.UseBankOperations;
 
 public class BankingManagementSystem {
 	public static void main(String[] args) {
@@ -47,6 +49,8 @@ public class BankingManagementSystem {
 						System.out.println(e.getMessage());
 					} catch (InvalidAmountException e) {
 						System.out.println(e.getMessage());
+					} catch (InvalidAccountException e) {
+						System.out.println(e.getMessage());
 					}
 					break;
 				case 5:
@@ -56,12 +60,18 @@ public class BankingManagementSystem {
 						System.out.println(e.getMessage());
 					} catch (InvalidAmountException e) {
 						System.out.println(e.getMessage());
+					} catch (InvalidAccountException e) {
+						System.out.println(e.getMessage());
+					} catch (InsufficientBalanceException e) {
+						System.out.println(e.getMessage());
 					}
 					break;
 				case 6:
 					try {
 						bms.checkBalance();
 					} catch (NotFoundException e) {
+						System.out.println(e.getMessage());
+					} catch (InvalidAccountException e) {
 						System.out.println(e.getMessage());
 					}
 					break;
@@ -72,12 +82,18 @@ public class BankingManagementSystem {
 						System.out.println(e.getMessage());
 					} catch (InvalidAmountException e) {
 						System.out.println(e.getMessage());
+					} catch (InvalidAccountException e) {
+						System.out.println(e.getMessage());
+					} catch (InsufficientBalanceException e) {
+						System.out.println(e.getMessage());
 					}
 					break;
 				case 8:
 					try {
 						bms.transactionHistory();
 					} catch (NotFoundException e) {
+						System.out.println(e.getMessage());
+					} catch (InvalidAccountException e) {
 						System.out.println(e.getMessage());
 					}
 					break;

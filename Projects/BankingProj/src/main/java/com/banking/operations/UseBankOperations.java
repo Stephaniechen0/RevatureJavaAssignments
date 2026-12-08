@@ -5,14 +5,16 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Scanner;
 
+import com.banking.database.DatabaseDAO;
 import com.banking.exception.InvalidAmountException;
 import com.banking.exception.InvalidChoiceException;
 import com.banking.exception.NotFoundException;
+import com.banking.exception.InvalidAccountException;
+import com.banking.exception.InsufficientBalanceException;
 import com.banking.model.CurrentAccount;
 import com.banking.model.Customer;
 import com.banking.model.SavingsAccount;
 import com.banking.model.Transaction;
-import com.banking.database.DatabaseDAO;
 
 public class UseBankOperations implements BankOperations {
 	private Scanner scanner = new Scanner(System.in);
@@ -170,7 +172,10 @@ public class UseBankOperations implements BankOperations {
 	        if (c == null) {
 	            throw new NotFoundException("Customer with ID " + cust_id + " not found.");
 	        }
-	        System.out.println(c.getCust_id() + " | " + c.getName() + " | " + c.getEmail() + " | " + c.getPhone());
+	        System.out.println("ID: " + c.getCust_id());
+	        System.out.println("Name: " + c.getName());
+	        System.out.println("Email: " + c.getEmail());
+	        System.out.println("Phone Number: " + c.getPhone());
 	    } catch (SQLException e) {
 	        System.out.println("Database error: " + e.getMessage());
 	    }
@@ -208,9 +213,9 @@ public class UseBankOperations implements BankOperations {
 	    try {
 	        boolean success = dao.depositMoney(acct_num, deposit);
 	        if (!success) {
-	            throw new NotFoundException("Bank account with ID " + acct_num + " not found.");
+	            throw new InvalidAccountException("Bank account with ID " + acct_num + " not found.");
 	        }
-	        System.out.println("Successfully deposited $" + deposit + " into account " + acct_num + ".");
+	        System.out.println("Successfully deposited $" + deposit + " into account " + acct_num + ". Balance is now $" + dao.checkBalance(acct_num) + ".");
 	    } catch (SQLException e) {
 	        System.out.println("Database error: " + e.getMessage());
 	    }
@@ -247,9 +252,9 @@ public class UseBankOperations implements BankOperations {
 	    try {
 	        boolean success = dao.withdrawMoney(acct_num, withdraw);
 	        if (!success) {
-	            throw new InvalidAmountException("Insufficient balance for this withdrawal.");
+	            throw new InsufficientBalanceException("Insufficient balance for this withdrawal.");
 	        }
-	        System.out.println("Withdrawal of $" + withdraw + " from account " + acct_num + " was successful!");
+	        System.out.println("Withdrawal of $" + withdraw + " from account " + acct_num + " was successful. Balance is now $" + dao.checkBalance(acct_num) + ".");
 	    } catch (SQLException e) {
 	        System.out.println("Database error while processing withdrawal: " + e.getMessage());
 	    }
@@ -279,7 +284,7 @@ public class UseBankOperations implements BankOperations {
 		}
 		
 		if (balance == null) {
-		    throw new NotFoundException("Bank account with ID " + acct_num + " not found.");
+		    throw new InvalidAccountException("Bank account with ID " + acct_num + " not found.");
 		}
 		
 		System.out.println("Balance of $" + balance + " available in account " + acct_num + ".");
@@ -302,7 +307,7 @@ public class UseBankOperations implements BankOperations {
 		}
 		
 		if (sender_num < 0 || receiver_num < 0) {
-			throw new NotFoundException("Account number invalid.");
+			throw new InvalidAccountException("Account number invalid.");
 		}
 		else if (sender_num == receiver_num) {
 			System.out.println("Account numbers to receive and send cannot be the same.");
@@ -327,9 +332,7 @@ public class UseBankOperations implements BankOperations {
 		try {
 			boolean success = dao.fundTransfer(sender_num, receiver_num, transfer);
 			if (!success) {
-			    throw new InvalidAmountException(
-			        "Insufficient balance. Current accounts must retain at least $0, and Savings accounts must retain at least $100."
-			    );
+			    throw new InsufficientBalanceException("Insufficient balance for transfer.");
 			}
 	        System.out.println("Transfer of $" + transfer + " from account " + sender_num + " to account " + receiver_num + " was successful!");
 			
@@ -356,7 +359,7 @@ public class UseBankOperations implements BankOperations {
 		try {
 			BigDecimal balance = dao.checkBalance(acct_num);
 			if (balance == null) {
-				throw new NotFoundException("Bank account with ID " + acct_num + " not found.");
+				throw new InvalidAccountException("Bank account with ID " + acct_num + " not found.");
 			}
 			
 			List<Transaction> transactions = dao.getTransactionsByAccount(acct_num);
