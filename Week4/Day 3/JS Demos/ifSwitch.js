@@ -1,0 +1,48 @@
+console.log("=== FUNCTIONS ===")
+function getExperienceLevelIf(experience) {
+    if (experience < 1) {
+        return "Beginner";
+    } else if (experience >= 1 && experience < 3) {
+        return "Intermediate";
+    } else if (experience >= 3 && experience < 5) {
+        return "Experienced";
+    } else {
+        return "Expert";
+    }
+}
+console.log(getExperienceLevelIf(0));
+console.log(getExperienceLevelIf(2));
+console.log(getExperienceLevelIf(4));
+console.log(getExperienceLevelIf(7));
+
+console.log("=== SWITCH ===")
+
+function getExperienceSwitch(experience) {
+    switch (true) {
+        case (experience < 1): 
+            return "Beginner";
+        case (experience >= 1 && experience < 3): 
+            return "Intermediate";
+        case (experience >= 3 && experience < 5): 
+            return "Experienced";
+        default:
+            return "Expert";
+    }
+}
+
+console.log(getExperienceSwitch(0));
+console.log(getExperienceSwitch(2));
+console.log(getExperienceSwitch(4));
+console.log(getExperienceSwitch(7));
+
+console.log("=== FOR LOOP ===")
+for (i = 0; i < 5; i++) {
+    console.log(i);
+}
+
+console.log("=== WHILE LOOP ===")
+let j = 0;
+while (j < 5) {
+    console.log(j);
+    j++;
+}
