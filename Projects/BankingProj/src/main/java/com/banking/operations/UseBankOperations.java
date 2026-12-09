@@ -22,7 +22,7 @@ import com.banking.model.Transaction;
 import com.banking.model.BankAccount;
 
 public class UseBankOperations implements BankOperations {
-	// Creates a scanner for normal console input. Tests can provide their own scanner.
+	// Scanner allows normal console input or an injected scanner in tests.
 	private final Scanner scanner;
 
 	public UseBankOperations() {
@@ -38,13 +38,16 @@ public class UseBankOperations implements BankOperations {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(UseBankOperations.class);
 	
+	// Validation patterns keep user input consistent and prevent invalid database values.
 	private static final Pattern NAME_PATTERN = Pattern.compile("^[A-Za-z]+(?:[ '-][A-Za-z]+)*$");
 	private static final Pattern PHONE_PATTERN = Pattern.compile("^[0-9]{10}$");
 	private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 	private static final Pattern AMOUNT_PATTERN = Pattern.compile("^[0-9]+(?:\\.[0-9]{1,2})?$");
 	private static final BigDecimal MAX_BALANCE_AMOUNT = new BigDecimal("99999999.99");
 
-	// Reusable prompt methods prevent blank or whitespace-only values.
+	/**
+	 * Reads a non-empty, trimmed value from the console.
+	 */
 	String readRequiredString(String prompt) {
 		while (true) {
 			System.out.println(prompt);
@@ -87,8 +90,8 @@ public class UseBankOperations implements BankOperations {
 		}
 	}
 
+	/** Reads a positive integer and repeats until valid input is supplied. */
 	int readPositiveInteger(String prompt, String fieldName) {
-
 		while (true) {
 			String input = readRequiredString(prompt);
 			try {
@@ -103,8 +106,8 @@ public class UseBankOperations implements BankOperations {
 		}
 	}
 
+	/** Reads a positive account or other long integer value. */
 	long readPositiveLong(String prompt, String fieldName) {
-
 		while (true) {
 			String input = readRequiredString(prompt);
 			try {
@@ -136,6 +139,7 @@ public class UseBankOperations implements BankOperations {
 		}
 	}
 	
+	// Starting balances allow zero, while later deposits and withdrawals require positive amounts.
 	BigDecimal readNonNegativeAmount(String prompt) {
 		while (true) {
 			String input = readRequiredString(prompt);
@@ -152,7 +156,9 @@ public class UseBankOperations implements BankOperations {
 		}
 	}
 	
-	// Displays the menu and keeps asking until the user chooses a valid menu number.
+	/**
+	 * Displays the banking menu and validates the selected menu option.
+	 */
 	@Override
 	public int printMenu() throws InvalidChoiceException {
 		while (true) {
@@ -187,42 +193,43 @@ public class UseBankOperations implements BankOperations {
 			else {
 				throw new InvalidChoiceException("Invalid choice, choose a number between 1-9.");
 			}
-		}		
+		} 
 	}
 
-	// 1	
-	// Customer names, emails, and phones are validated before database insertion.
+	/**
+	 * Menu option 1: validates customer fields and creates a Customer model object.
+	 */
 	@Override
 	public void createCustomer() {
-		String name = "";
-		String email = "";
-		String phone = "";
-
-		name = readValidName();
-		email = readValidEmail();
-		phone = readValidPhone();
+		String name = readValidName();
+		String email = readValidEmail();
+		String phone = readValidPhone();
 		
 		DatabaseDAO dao = new DatabaseDAO();
 		
 		try {
-		    int customerId = dao.addCustomer(name, email, phone);
-		    System.out.println(name + " has been added with customer ID " + customerId + ".");
+			Customer customer = new Customer(name, email, phone);
+			int customerId = dao.addCustomer(customer);
+			System.out.println(name + " has been added with customer ID " + customerId + ".");
 		} catch (SQLException e) {
-		    System.out.println("Failed to create customer: " + e.getMessage());
+			System.out.println("Failed to create customer: " + e.getMessage());
 		}
 	}
 	
-	// 2
+	/**
+	 * Menu option 2: verifies the customer, validates the account type and balance,
+	 * then creates a SavingsAccount or CurrentAccount object.
+	 */
 	@Override
 	public void createBankAccount() throws NotFoundException, InvalidAmountException {
-		int cust_id = readPositiveInteger("Enter customer ID: ", "Customer ID");
-
+		int customerId = readPositiveInteger("Enter customer ID: ", "Customer ID");
 		DatabaseDAO dao = new DatabaseDAO();
 
 		try {
-			Customer customer = dao.getCustomerById(cust_id);
+			Customer customerLookup = new Customer(customerId, null, null, null);
+			Customer customer = dao.getCustomerById(customerLookup);
 			if (customer == null) {
-				throw new NotFoundException("Customer with ID " + cust_id + " not found.");
+				throw new NotFoundException("Customer with ID " + customerId + " not found.");
 			}
 		} catch (SQLException e) {
 			System.out.println("Database error: " + e.getMessage());
@@ -238,7 +245,7 @@ public class UseBankOperations implements BankOperations {
 			System.out.println("Account type must be Savings or Current.");
 		}
 
-		// Starting balance is validated before constructing the account object.
+		// Savings accounts require a starting balance of at least $100.
 		BigDecimal balance = readNonNegativeAmount("Enter starting balance: ");
 		if (accountType.equalsIgnoreCase("Savings") && balance.compareTo(new BigDecimal("100")) < 0) {
 			throw new InvalidAmountException("Starting balance must be at least $100.");
@@ -246,8 +253,8 @@ public class UseBankOperations implements BankOperations {
 
 		try {
 			BankAccount account = accountType.equalsIgnoreCase("Savings")
-					? new SavingsAccount(0, cust_id, balance)
-					: new CurrentAccount(0, cust_id, balance);
+					? new SavingsAccount(0, customerId, balance)
+					: new CurrentAccount(0, customerId, balance);
 
 			dao.addAccount(account);
 			System.out.println("Bank account " + account.getAcct_num()
@@ -258,93 +265,94 @@ public class UseBankOperations implements BankOperations {
 		}
 	}
 	
-	// 3
+	/** Menu option 3: retrieves and prints customer details. */
 	@Override
 	public void viewCustomer() throws NotFoundException {
-		int cust_id = readPositiveInteger("Enter customer ID: ", "Customer ID");
+		int customerId = readPositiveInteger("Enter customer ID: ", "Customer ID");
 		DatabaseDAO dao = new DatabaseDAO();
 
 		try {
-			Customer c = dao.getCustomerById(cust_id);
-			if (c == null) {
-				throw new NotFoundException("Customer with ID " + cust_id + " not found.");
+			Customer customerLookup = new Customer(customerId, null, null, null);
+			Customer customer = dao.getCustomerById(customerLookup);
+			if (customer == null) {
+				throw new NotFoundException("Customer with ID " + customerId + " not found.");
 			}
-			System.out.println("ID: " + c.getCust_id());
-			System.out.println("Name: " + c.getName());
-			System.out.println("Email: " + c.getEmail());
-			System.out.println("Phone Number: " + c.getPhone());
+			System.out.println("ID: " + customer.getCust_id());
+			System.out.println("Name: " + customer.getName());
+			System.out.println("Email: " + customer.getEmail());
+			System.out.println("Phone Number: " + customer.getPhone());
 		} catch (SQLException e) {
 			System.out.println("Database error: " + e.getMessage());
 		}
 	}
 	
-	// 4
+	/** Menu option 4: creates an account model for a deposit and prints the updated balance. */
 	@Override
 	public void depositMoney() throws NotFoundException, InvalidAmountException {
-		long acct_num = readPositiveLong("Enter bank account number: ", "Bank account number");
+		long accountNumber = readPositiveLong("Enter bank account number: ", "Bank account number");
 		BigDecimal deposit = readPositiveAmount("Enter amount to deposit: ");
 		DatabaseDAO dao = new DatabaseDAO();
 
 		try {
-			BankAccount account = new BankAccount(acct_num);
+			BankAccount account = new BankAccount(accountNumber);
 			boolean success = dao.depositMoney(account, deposit);
 			if (!success) {
-				throw new InvalidAccountException("Bank account with ID " + acct_num + " not found.");
+				throw new InvalidAccountException("Bank account with ID " + accountNumber + " not found.");
 			}
-			System.out.println("Successfully deposited $" + deposit + " into account " + acct_num
+			System.out.println("Successfully deposited $" + deposit + " into account " + accountNumber
 					+ ". Balance is now $" + dao.checkBalance(account) + ".");
-			LOGGER.info("Deposited ${} into account {}", deposit, acct_num);
+			LOGGER.info("Deposited ${} into account {}", deposit, accountNumber);
 		} catch (SQLException e) {
 			System.out.println("Database error: " + e.getMessage());
 		}
 	}
 	
-	// 5
+	/** Menu option 5: creates an account model and processes a withdrawal. */
 	@Override
 	public void withdrawMoney() throws NotFoundException, InvalidAmountException {
-		long acct_num = readPositiveLong("Enter bank account number: ", "Bank account number");
-		BigDecimal withdraw = readPositiveAmount("Enter amount to withdraw: ");
+		long accountNumber = readPositiveLong("Enter bank account number: ", "Bank account number");
+		BigDecimal withdrawal = readPositiveAmount("Enter amount to withdraw: ");
 		DatabaseDAO dao = new DatabaseDAO();
 
 		try {
-			BankAccount account = new BankAccount(acct_num);
-			boolean success = dao.withdrawMoney(account, withdraw);
+			BankAccount account = new BankAccount(accountNumber);
+			boolean success = dao.withdrawMoney(account, withdrawal);
 			if (!success) {
 				throw new InsufficientBalanceException("Insufficient balance for this withdrawal.");
 			}
-			System.out.println("Withdrawal of $" + withdraw + " from account " + acct_num
+			System.out.println("Withdrawal of $" + withdrawal + " from account " + accountNumber
 					+ " was successful. Balance is now $" + dao.checkBalance(account) + ".");
-			LOGGER.info("Withdrew ${} from account {}", withdraw, acct_num);
+			LOGGER.info("Withdrew ${} from account {}", withdrawal, accountNumber);
 		} catch (SQLException e) {
 			System.out.println("Database error while processing withdrawal: " + e.getMessage());
 		}
 	}
 	
-	// 6
+	/** Menu option 6: retrieves and prints an account balance. */
 	@Override
 	public void checkBalance() throws NotFoundException {
-		long acct_num = readPositiveLong("Enter bank account number: ", "Bank account number");
+		long accountNumber = readPositiveLong("Enter bank account number: ", "Bank account number");
 		DatabaseDAO dao = new DatabaseDAO();
 
 		try {
-			BankAccount account = new BankAccount(acct_num);
+			BankAccount account = new BankAccount(accountNumber);
 			BigDecimal balance = dao.checkBalance(account);
 			if (balance == null) {
-				throw new InvalidAccountException("Bank account with ID " + acct_num + " not found.");
+				throw new InvalidAccountException("Bank account with ID " + accountNumber + " not found.");
 			}
-			System.out.println("Balance of $" + balance + " available in account " + acct_num + ".");
+			System.out.println("Balance of $" + balance + " available in account " + accountNumber + ".");
 		} catch (SQLException e) {
 			System.out.println("Database error while checking balance: " + e.getMessage());
 		}
 	}
 	
-	// 7
+	/** Menu option 7: creates sender and receiver account objects and transfers funds. */
 	@Override
 	public void fundTransfer() throws NotFoundException, InvalidAmountException {
-		long sender_num = readPositiveLong("Enter sender account number: ", "Sender account number");
-		long receiver_num = readPositiveLong("Enter receiver account number: ", "Receiver account number");
+		long senderNumber = readPositiveLong("Enter sender account number: ", "Sender account number");
+		long receiverNumber = readPositiveLong("Enter receiver account number: ", "Receiver account number");
 
-		if (sender_num == receiver_num) {
+		if (senderNumber == receiverNumber) {
 			throw new InvalidAccountException("Account numbers to receive and send cannot be the same.");
 		}
 
@@ -352,31 +360,31 @@ public class UseBankOperations implements BankOperations {
 		DatabaseDAO dao = new DatabaseDAO();
 
 		try {
-			BankAccount senderAccount = new BankAccount(sender_num);
-			BankAccount receiverAccount = new BankAccount(receiver_num);
+			BankAccount senderAccount = new BankAccount(senderNumber);
+			BankAccount receiverAccount = new BankAccount(receiverNumber);
 			boolean success = dao.fundTransfer(senderAccount, receiverAccount, transfer);
 			if (!success) {
 				throw new InsufficientBalanceException("Insufficient balance for transfer.");
 			}
-			System.out.println("Transfer of $" + transfer + " from account " + sender_num
-					+ " to account " + receiver_num + " was successful!");
-			LOGGER.info("Transferred ${} from account {} to account {}", transfer, sender_num, receiver_num);
+			System.out.println("Transfer of $" + transfer + " from account " + senderNumber
+					+ " to account " + receiverNumber + " was successful!");
+			LOGGER.info("Transferred ${} from account {} to account {}", transfer, senderNumber, receiverNumber);
 		} catch (SQLException e) {
 			System.out.println("Database error while processing transfer: " + e.getMessage());
 		}
 	}
 	
-	// 8
+	/** Menu option 8: verifies the account and prints its transaction history. */
 	@Override
 	public void transactionHistory() throws NotFoundException {
-		long acct_num = readPositiveLong("Enter bank account number: ", "Bank account number");
+		long accountNumber = readPositiveLong("Enter bank account number: ", "Bank account number");
 		DatabaseDAO dao = new DatabaseDAO();
 
 		try {
-			BankAccount account = new BankAccount(acct_num);
+			BankAccount account = new BankAccount(accountNumber);
 			BigDecimal balance = dao.checkBalance(account);
 			if (balance == null) {
-				throw new InvalidAccountException("Bank account with ID " + acct_num + " not found.");
+				throw new InvalidAccountException("Bank account with ID " + accountNumber + " not found.");
 			}
 
 			List<Transaction> transactions = dao.getTransactionsByAccount(account);

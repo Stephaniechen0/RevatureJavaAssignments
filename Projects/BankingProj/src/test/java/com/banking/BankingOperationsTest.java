@@ -22,26 +22,35 @@ import com.banking.database.DBConnection;
 import com.banking.database.DatabaseDAO;
 import com.banking.exception.InsufficientBalanceException;
 import com.banking.exception.NotFoundException;
+import com.banking.model.BankAccount;
+import com.banking.model.CurrentAccount;
+import com.banking.model.Customer;
+import com.banking.model.SavingsAccount;
 import com.banking.model.Transaction;
 
 class BankingOperationsTest {
 
     private DatabaseDAO dao;
     private int customerId;
-    private long savingsAccount;
-    private long currentAccount;
+    private SavingsAccount savingsAccount;
+    private CurrentAccount currentAccount;
 
     @BeforeEach
     void setUp() throws SQLException {
         dao = new DatabaseDAO();
 
-        customerId = dao.addCustomer(
+        Customer customer = new Customer(
                 "Test Customer",
                 "test" + UUID.randomUUID() + "@email.com",
                 "1234567890");
+        dao.addCustomer(customer);
+        customerId = customer.getCust_id();
 
-        savingsAccount = dao.addAccount(customerId, "SAVINGS", new BigDecimal("500.00"));
-        currentAccount = dao.addAccount(customerId, "CURRENT", new BigDecimal("0.00"));
+        savingsAccount = new SavingsAccount(0, customerId, new BigDecimal("500.00"));
+        dao.addAccount(savingsAccount);
+
+        currentAccount = new CurrentAccount(0, customerId, new BigDecimal("0.00"));
+        dao.addAccount(currentAccount);
     }
 
     @AfterEach
@@ -49,15 +58,15 @@ class BankingOperationsTest {
         try (Connection conn = DBConnection.getConnection()) {
             try (PreparedStatement ps = conn.prepareStatement(
                     "DELETE FROM transactions WHERE account_number IN (?, ?)")) {
-                ps.setLong(1, savingsAccount);
-                ps.setLong(2, currentAccount);
+                ps.setLong(1, savingsAccount.getAccountNumber());
+                ps.setLong(2, currentAccount.getAccountNumber());
                 ps.executeUpdate();
             }
 
             try (PreparedStatement ps = conn.prepareStatement(
                     "DELETE FROM accounts WHERE account_number IN (?, ?)")) {
-                ps.setLong(1, savingsAccount);
-                ps.setLong(2, currentAccount);
+                ps.setLong(1, savingsAccount.getAccountNumber());
+                ps.setLong(2, currentAccount.getAccountNumber());
                 ps.executeUpdate();
             }
 
@@ -72,15 +81,16 @@ class BankingOperationsTest {
     @Test
     void testCustomerCreation() throws SQLException {
         assertTrue(customerId > 0);
-        assertNotNull(dao.getCustomerById(customerId));
-        assertEquals(customerId, dao.getCustomerById(customerId).getCust_id());
+        Customer lookup = new Customer(customerId, null, null, null);
+        assertNotNull(dao.getCustomerById(lookup));
+        assertEquals(customerId, dao.getCustomerById(lookup).getCust_id());
     }
 
     @Test
     void testAccountNumberGeneration() {
-        assertTrue(savingsAccount > 0);
-        assertTrue(currentAccount > 0);
-        assertNotEquals(savingsAccount, currentAccount);
+        assertTrue(savingsAccount.getAccountNumber() > 0);
+        assertTrue(currentAccount.getAccountNumber() > 0);
+        assertNotEquals(savingsAccount.getAccountNumber(), currentAccount.getAccountNumber());
     }
 
     @Test
@@ -149,6 +159,7 @@ class BankingOperationsTest {
 
     @Test
     void testAccountNotFound() throws SQLException {
-        assertNull(dao.checkBalance(9999999999L));
+        BankAccount missing = new BankAccount(9999999999L);
+        assertNull(dao.checkBalance(missing));
     }
 }

@@ -19,38 +19,59 @@ import com.banking.model.Customer;
 import com.banking.model.Transaction;
 
 public class DatabaseDAO {
-    // Handles customer and account database operations, including money transactions.
+    // Handles customer, account, and transaction database operations.
 
-    public int addCustomer(String name, String email, String phone) throws SQLException {
+    /**
+     * Inserts a customer and stores the generated customer ID in the customer object.
+     *
+     * @param customer customer data to insert
+     * @return the generated customer ID
+     * @throws SQLException when the insert or database operation fails
+     */
+    public int addCustomer(Customer customer) throws SQLException {
+        if (customer == null) {
+            throw new IllegalArgumentException("Customer cannot be null.");
+        }
+
+        // Insert the customer fields and request the database-generated ID.
         String sql = "INSERT INTO customers (customer_name, email, phone) VALUES (?, ?, ?)";
 
-        // Returns the generated customer ID after successfully inserting
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-            statement.setString(1, name);
-            statement.setString(2, email);
-            statement.setString(3, phone);
+            statement.setString(1, customer.getName());
+            statement.setString(2, customer.getEmail());
+            statement.setString(3, customer.getPhone());
 
             statement.executeUpdate();
 
+            // Store the generated ID on the passed Customer object.
             try (ResultSet rs = statement.getGeneratedKeys()) {
                 if (rs.next()) {
-                    return rs.getInt(1);
+                    int customerId = rs.getInt(1);
+                    customer.setCust_id(customerId);
+                    return customerId;
                 }
             }
         }
-        
+
         throw new SQLException("Creating customer failed.");
     }
 
-    public Customer getCustomerById(int customerId) throws SQLException {
+    /**
+     * Finds a customer using the ID stored in the supplied customer object.
+     */
+    public Customer getCustomerById(Customer customer) throws SQLException {
+        if (customer == null) {
+            throw new IllegalArgumentException("Customer cannot be null.");
+        }
+
         String sql = "SELECT * FROM customers WHERE customer_id = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
 
-            statement.setInt(1, customerId);
+            statement.setInt(1, customer.getCust_id());
 
             try (ResultSet rs = statement.executeQuery()) {
                 if (rs.next()) {
@@ -64,30 +85,21 @@ public class DatabaseDAO {
             }
         }
 
+        // A null result indicates that no matching customer exists.
         return null;
     }
 
+    /**
+     * Inserts a bank account and stores the generated account number in the account object.
+     */
     public long addAccount(BankAccount account) throws SQLException {
         if (account == null) {
             throw new IllegalArgumentException("Account cannot be null.");
         }
-
-        // Inserts the account and stores the generated number in the account object.
-        long generatedNumber = addAccount(
-            account.getCustomerId(),
-            account.getAccountType(),
-            account.getBalance()
-        );
-        account.setAcct_num(generatedNumber);
-        return generatedNumber;
-    }
-
-    // Inserts account fields directly and returns the generated account number.
-    public long addAccount(int customerId, String accountType, BigDecimal balance) throws SQLException {
-        if (accountType == null) {
+        if (account.getAccountType() == null) {
             throw new IllegalArgumentException("Account type cannot be null.");
         }
-        if (balance == null) {
+        if (account.getBalance() == null) {
             throw new IllegalArgumentException("Starting balance cannot be null.");
         }
 
@@ -96,14 +108,17 @@ public class DatabaseDAO {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-            statement.setInt(1, customerId);
-            statement.setString(2, accountType.toUpperCase(Locale.ROOT));
-            statement.setBigDecimal(3, balance);
+            statement.setInt(1, account.getCustomerId());
+            statement.setString(2, account.getAccountType().toUpperCase(Locale.ROOT));
+            statement.setBigDecimal(3, account.getBalance());
             statement.executeUpdate();
 
+            // Store the generated account number on the passed account object.
             try (ResultSet rs = statement.getGeneratedKeys()) {
                 if (rs.next()) {
-                    return rs.getLong(1);
+                    long generatedNumber = rs.getLong(1);
+                    account.setAcct_num(generatedNumber);
+                    return generatedNumber;
                 }
             }
         }
@@ -111,7 +126,13 @@ public class DatabaseDAO {
         throw new SQLException("Creating account failed. No account number was generated.");
     }
 
-    public boolean depositMoney(long accountNumber, BigDecimal amount) throws SQLException {
+    /**
+     * Deposits money and records a DEPOSIT transaction as one database transaction.
+     */
+    public boolean depositMoney(BankAccount account, BigDecimal amount) throws SQLException {
+        if (account == null) {
+            throw new IllegalArgumentException("Account cannot be null.");
+        }
         if (amount == null) {
             throw new IllegalArgumentException("Deposit amount cannot be null.");
         }
@@ -119,10 +140,10 @@ public class DatabaseDAO {
             throw new IllegalArgumentException("Deposit amount must be greater than zero.");
         }
 
+        long accountNumber = account.getAccountNumber();
         String updateSql = "UPDATE accounts SET balance = balance + ? WHERE account_number = ?";
         String insertSql = "INSERT INTO transactions (account_number, transaction_type, amount) VALUES (?, ?, ?)";
 
-        // Update the balance, then record the transaction
         try (Connection conn = DBConnection.getConnection()) {
             conn.setAutoCommit(false);
 
@@ -134,30 +155,36 @@ public class DatabaseDAO {
 
                 int rowsUpdated = updateStatement.executeUpdate();
 
-                // Checks if account exists
+                // No rows means the supplied account does not exist.
                 if (rowsUpdated == 0) {
                     conn.rollback();
                     throw new InvalidAccountException("Bank account " + accountNumber + " not found.");
                 }
 
-                // Record transaction
                 insertStatement.setLong(1, accountNumber);
                 insertStatement.setString(2, "DEPOSIT");
                 insertStatement.setBigDecimal(3, amount);
-
                 insertStatement.executeUpdate();
 
                 conn.commit();
                 return true;
 
             } catch (SQLException e) {
+                // Undo the balance update if transaction recording fails.
                 conn.rollback();
                 throw e;
             }
         }
     }
 
-    public boolean withdrawMoney(long accountNumber, BigDecimal amount) throws SQLException, NotFoundException {
+    /**
+     * Withdraws money from an account after validating the account balance rules.
+     * Savings accounts must remain at or above $100; current accounts cannot go below $0.
+     */
+    public boolean withdrawMoney(BankAccount account, BigDecimal amount) throws SQLException, NotFoundException {
+        if (account == null) {
+            throw new IllegalArgumentException("Account cannot be null.");
+        }
         if (amount == null) {
             throw new IllegalArgumentException("Withdrawal amount cannot be null.");
         }
@@ -165,13 +192,15 @@ public class DatabaseDAO {
             throw new IllegalArgumentException("Withdrawal amount must be greater than zero.");
         }
 
+        long accountNumber = account.getAccountNumber();
+
+        // The WHERE clause enforces the minimum balance for each account type.
         String updateSql = "UPDATE accounts SET balance = balance - ? "
                 + "WHERE account_number = ? "
                 + "AND ((account_type = 'CURRENT' AND balance - ? >= 0) "
                 + "OR (account_type = 'SAVINGS' AND balance - ? >= 100))";
 
         String checkSql = "SELECT account_number FROM accounts WHERE account_number = ?";
-
         String insertSql = "INSERT INTO transactions "
                 + "(account_number, transaction_type, amount) VALUES (?, ?, ?)";
 
@@ -191,22 +220,22 @@ public class DatabaseDAO {
 
                 if (rowsUpdated == 0) {
                     checkStatement.setLong(1, accountNumber);
-
                     try (ResultSet rs = checkStatement.executeQuery()) {
                         if (rs.next()) {
                             conn.rollback();
                             throw new InsufficientBalanceException("Insufficient balance for withdrawal.");
                         }
+
+                        // Account exists check: no row means the account was not found.
                         conn.rollback();
                         throw new InvalidAccountException("Bank account " + accountNumber + " not found.");
                     }
                 }
 
-                // Record transaction
+                // Record the successful withdrawal only after the balance is updated.
                 insertStatement.setLong(1, accountNumber);
                 insertStatement.setString(2, "WITHDRAW");
                 insertStatement.setBigDecimal(3, amount);
-
                 insertStatement.executeUpdate();
 
                 conn.commit();
@@ -218,24 +247,37 @@ public class DatabaseDAO {
         }
     }
 
-	// Transfers money as one database transaction and records both sides with the same reference.
-	public boolean fundTransfer(long senderAccount, long receiverAccount, BigDecimal amount) throws SQLException, NotFoundException {
+	/**
+	 * Transfers money between two accounts using one database transaction.
+	 * Both the sender and receiver receive transaction records with the same reference number.
+	 */
+	public boolean fundTransfer(BankAccount sender, BankAccount receiver, BigDecimal amount) throws SQLException, NotFoundException {
+	    if (sender == null) {
+	        throw new IllegalArgumentException("Sender account cannot be null.");
+	    }
+	    if (receiver == null) {
+	        throw new IllegalArgumentException("Receiver account cannot be null.");
+	    }
 	    if (amount == null) {
 	        throw new IllegalArgumentException("Transfer amount cannot be null.");
 	    }
 	    if (amount.compareTo(BigDecimal.ZERO) <= 0) {
 	        throw new IllegalArgumentException("Transfer amount must be greater than zero.");
 	    }
+
+        long senderAccount = sender.getAccountNumber();
+        long receiverAccount = receiver.getAccountNumber();
 	    if (senderAccount == receiverAccount) {
 	        throw new IllegalArgumentException("Sender and receiver accounts must be different.");
 	    }
 	
+        // These statements withdraw from the sender, deposit into the receiver,
+        // and insert both transaction records in the same database connection.
 	    String withdrawSql = "UPDATE accounts SET balance = balance - ? "
 	            + "WHERE account_number = ? "
 	            + "AND ((account_type = 'CURRENT' AND balance - ? >= 0) "
 	            + "OR (account_type = 'SAVINGS' AND balance - ? >= 100))";
-	    String depositSql = "UPDATE accounts SET balance = balance + ? "
-	            + "WHERE account_number = ?";
+	    String depositSql = "UPDATE accounts SET balance = balance + ? WHERE account_number = ?";
 	    String checkSql = "SELECT account_number FROM accounts WHERE account_number = ?";
 	    String insertSql = "INSERT INTO transactions "
 	            + "(account_number, transaction_type, amount, transaction_reference) "
@@ -251,9 +293,8 @@ public class DatabaseDAO {
 	             PreparedStatement checkStatement = conn.prepareStatement(checkSql);
 	             PreparedStatement insertStatement = conn.prepareStatement(insertSql)) {
 	
-	        	// Sender exists?
-	        	checkStatement.setLong(1, senderAccount);
-	
+                // Verify the sender exists before changing any balances.
+	            checkStatement.setLong(1, senderAccount);
 	            try (ResultSet rs = checkStatement.executeQuery()) {
 	                if (!rs.next()) {
 	                    conn.rollback();
@@ -261,9 +302,8 @@ public class DatabaseDAO {
 	                }
 	            }
 	
-	            // Receiver exists?
+                // Verify the receiver exists before changing any balances.
 	            checkStatement.setLong(1, receiverAccount);
-	
 	            try (ResultSet rs = checkStatement.executeQuery()) {
 	                if (!rs.next()) {
 	                    conn.rollback();
@@ -271,7 +311,6 @@ public class DatabaseDAO {
 	                }
 	            }
 	
-	            // Withdraw first
 	            withdrawStatement.setBigDecimal(1, amount);
 	            withdrawStatement.setLong(2, senderAccount);
 	            withdrawStatement.setBigDecimal(3, amount);
@@ -283,30 +322,25 @@ public class DatabaseDAO {
 	                throw new InsufficientBalanceException("Insufficient balance for transfer.");
 	            }
 	
-	            // Deposit second
 	            depositStatement.setBigDecimal(1, amount);
 	            depositStatement.setLong(2, receiverAccount);
+	            depositStatement.executeUpdate();
 	
-	            int rowsDeposited = depositStatement.executeUpdate();
-	            if (rowsDeposited == 0) {
-	                conn.rollback();
-	                throw new InvalidAccountException("Receiver account " + receiverAccount + " not found.");
-	            }
-	
-	            // Record transaction: sender w/ reference number
+                // Record the withdrawal side of the transfer.
 	            insertStatement.setLong(1, senderAccount);
 	            insertStatement.setString(2, "WITHDRAW");
 	            insertStatement.setBigDecimal(3, amount);
 	            insertStatement.setString(4, referenceNumber);
 	            insertStatement.executeUpdate();
 	
-	            // Record transaction: receiver w/ reference number
+                // Record the deposit side using the same transfer reference.
 	            insertStatement.setLong(1, receiverAccount);
 	            insertStatement.setString(2, "DEPOSIT");
 	            insertStatement.setBigDecimal(3, amount);
 	            insertStatement.setString(4, referenceNumber);
 	            insertStatement.executeUpdate();
 	
+                // Commit all changes together so the transfer is atomic.
 	            conn.commit();
 	            System.out.println("Transfer reference: " + referenceNumber);
 	            return true;
@@ -317,10 +351,18 @@ public class DatabaseDAO {
 	    }
 	}
 
-    public BigDecimal checkBalance(long accountNumber) throws SQLException {
+    /**
+     * Retrieves the current balance for a bank account.
+     * Returns null when the account number does not exist.
+     */
+    public BigDecimal checkBalance(BankAccount account) throws SQLException {
+        if (account == null) {
+            throw new IllegalArgumentException("Account cannot be null.");
+        }
+
+        long accountNumber = account.getAccountNumber();
         String sql = "SELECT balance FROM accounts WHERE account_number = ?";
 
-        // checks balance for an account
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
 
@@ -336,12 +378,18 @@ public class DatabaseDAO {
         return null;
     }
 
-    public List<Transaction> getTransactionsByAccount(long accountNumber) throws SQLException {
-        List<Transaction> transactions = new ArrayList<>();
+    /**
+     * Retrieves all transaction records associated with a bank account.
+     */
+    public List<Transaction> getTransactionsByAccount(BankAccount account) throws SQLException {
+        if (account == null) {
+            throw new IllegalArgumentException("Account cannot be null.");
+        }
 
+        List<Transaction> transactions = new ArrayList<>();
+        long accountNumber = account.getAccountNumber();
         String sql = "SELECT * FROM transactions WHERE account_number = ?";
 
-        // get transactions database associated with an account
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement statement = conn.prepareStatement(sql)) {
 
@@ -349,40 +397,18 @@ public class DatabaseDAO {
 
             try (ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
-                    Transaction transaction = new Transaction(
+                    // Convert each database row into a Transaction model object.
+                    transactions.add(new Transaction(
                         rs.getInt("transaction_id"),
                         rs.getLong("account_number"),
                         rs.getString("transaction_type"),
                         rs.getBigDecimal("amount"),
                         rs.getTimestamp("transaction_date")
-                    );
-
-                    transactions.add(transaction);
+                    ));
                 }
             }
         }
 
         return transactions;
-    }
-
-    // Overloaded methods for backward compatibility
-    public boolean depositMoney(BankAccount account, BigDecimal amount) throws SQLException {
-        return depositMoney(account.getAccountNumber(), amount);
-    }
-
-    public boolean withdrawMoney(BankAccount account, BigDecimal amount) throws SQLException, NotFoundException {
-        return withdrawMoney(account.getAccountNumber(), amount);
-    }
-
-    public boolean fundTransfer(BankAccount sender, BankAccount receiver, BigDecimal amount) throws SQLException, NotFoundException {
-        return fundTransfer(sender.getAccountNumber(), receiver.getAccountNumber(), amount);
-    }
-
-    public BigDecimal checkBalance(BankAccount account) throws SQLException {
-        return checkBalance(account.getAccountNumber());
-    }
-
-    public List<Transaction> getTransactionsByAccount(BankAccount account) throws SQLException {
-        return getTransactionsByAccount(account.getAccountNumber());
     }
 }
