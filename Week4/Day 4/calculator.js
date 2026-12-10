@@ -20,7 +20,8 @@ function div(a, b) {
 
 function calculator(callback, a, b) {
     // console.log("Calculator opened...");
-    return callback(a, b);
+    let res = callback(a, b);
+    return res;
 }
 
 console.log(calculator(add, 1, 2));
