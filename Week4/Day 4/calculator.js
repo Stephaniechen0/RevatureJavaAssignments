@@ -1,25 +1,29 @@
 function add(a, b) {
-    console.log(a + b);
+    console.log("Addition called:");
+    return (a + b);
 }
 
 function sub(a, b) {
-    console.log(a - b);
+    console.log("Subtraction called:");
+    return (a - b);
 }
 
 function mult(a, b) {
-    console.log(a * b);
+    console.log("Multiplication called:");
+    return (a * b);
 }
 
 function div(a, b) {
-    console.log(a / b);
+    console.log("Division called:");
+    return (a / b);
 }
 
 function calculator(callback, a, b) {
-    console.log("Calculator opened...");
-    callback(a, b);
+    // console.log("Calculator opened...");
+    return callback(a, b);
 }
 
-calculator(add, 1, 2);
-calculator(sub, 1, 2);
-calculator(mult, 1, 2);
-calculator(div, 1, 2);
+console.log(calculator(add, 1, 2));
+console.log(calculator(sub, 1, 2));
+console.log(calculator(mult, 1, 2));
+console.log(calculator(div, 1, 2));
