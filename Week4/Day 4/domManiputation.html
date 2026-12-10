@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div id="main">
+        <h1 id="title">Hello World!</h1>
+        <p id="hint">This is a simple paragraph.</p>
+        <button type="button" onclick="insertElement()">Insert Element</button>
+        <button type="button" onclick="getElement()">Get Element</button>
+        <button type="button" onclick="setElement()">Set Element</button>
+        <button type="button" onclick="deleteElement()">Delete Element</button>
+    </div>
+    <script>
+        let bodySelector = document.querySelector("body");
+        bodySelector.style.background = "grey";
+
+        function insertElement() {
+            // creating new div and setting text
+            let newDiv = document.createElement("div");
+
+            // create text node
+            let newContent = document.createTextNode("Helloooooo");
+
+            // add text node to new div
+            newDiv.appendChild(newContent);
+
+            // get current main div to append newdiv
+            let currDiv = document.getElementById("main");
+            document.body.appendChild(newDiv);
+        }
+
+        function getElement() {
+            let mainDiv = document.getElementById("main");
+            let content = mainDiv.innerHTML;
+            let text = mainDiv.textContent;
+            console.log(`Inner HTML: ${content}`)
+            console.log(`Text content: ${text}`)
+
+            alert(content);
+            alert(text);
+        }
+
+        function setElement() {
+            let mainDiv = document.getElementById("main");
+            // mainDiv.innerHTML += "<p>Fine, thank you</p>";
+
+            mainDiv.insertAdjacentHTML("afterend", "<p>Fine, thank you</p>");
+            
+            // let pTag = document.getElementsById("hint");
+            // pTag.textContent = "Fine, thank you";
+        }
+
+        function deleteElement() {
+            let mainDiv = document.getElementById("main");
+            let hintDiv = document.getElementById("hint");
+            mainDiv.removeChild(hintDiv);
+        }
+    </script>
+</body>
+</html>

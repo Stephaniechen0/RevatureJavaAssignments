@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Javascript DOM Activity</title>
+</head>
+
+<body>
+    <p id="mark" >This is a paragraph of text.</p>
+    <p>This is another paragraph of text.</p>
+    <p class="test">This is a paragraph of text.</p>
+
+    <script>
+        let match = document.getElementById("mark");
+        match.style.background = "blue";
+
+        let matches = document.getElementsByTagName("p");
+        document.write(`Num of selected elements by tag name: ${matches.length}`);
+    
+        let classMatch = document.getElementsByClassName("test");
+        document.write(`Num of selected elements by class name: ${classMatch.length}`);
+        classMatch[0].style.fontWeight = "bold";
+    </script>
+</body>
+
+</html>
