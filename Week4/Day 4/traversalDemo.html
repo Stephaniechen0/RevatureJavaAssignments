@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DOM Traversal Demo</title>
+</head>
+
+<body>
+
+    <h2>DOM Traversal Demo</h2>
+
+    <!-- Traversal Buttons -->
+    <button onclick="showParent()">Parent</button>
+    <button onclick="showChildren()">Children</button>
+    <button onclick="showFirstChild()">First Child</button>
+    <button onclick="showNextSibling()">Next Sibling</button>
+    <button onclick="showPreviousSibling()">Previous Sibling</button>
+
+    <hr>
+
+    <!-- Login Page -->
+    <div id="loginBox">
+        <h2 id="heading">User Login</h2>
+        <form id="loginForm">
+            <label>Username</label>
+            <input type="text" id="username">
+            <br><br>
+            <label>Password</label>
+            <input type="password" id="password">
+            <br><br>
+            <button type="button" id="loginBtn">Login</button>
+            <p id="message">Please enter your details.</p>
+        </form>
+    </div>
+
+    <script>
+        function showParent() {
+            let usernameElement = document.getElementById("username");
+            let parentElement = usernameElement.parentElement;
+            console.log(`Parent element: ${parentElement.tagName}`);
+
+            console.log(
+                `Parent of ${usernameElement.tagName} (ID: ${usernameElement.id}) is ${parentElement.tagName} (ID: ${parentElement.id})`
+            );
+        }
+
+        function showChildren() {
+            let loginBoxElement = document.getElementById("loginBox");
+            let children = loginBoxElement.children;
+            console.log(`finding loginBox: ${loginBoxElement.tagName}`);
+
+            for (const child of children) {
+                console.log(`\tChild of loginBox: ${child.tagName}`);
+            }
+        }
+
+        function showFirstChild() {
+            let loginBoxElement = document.getElementById("loginBox");
+            let children = loginBoxElement.firstElementChild;
+            console.log(`finding loginBox first child: ${children.tagName}`);
+        }
+
+        function showNextSibling() {
+            let loginBoxElement = document.getElementById("loginBox");
+            let children = loginBoxElement.nextElementSibling;
+            console.log(`finding loginBox first child: ${children.tagName}`);
+        }
+
+        function showPreviousSibling() {
+            let loginBoxElement = document.getElementById("loginBox");
+            let children = loginBoxElement.previousElementSibling;
+            console.log(`finding loginBox first child: ${children.tagName}`);
+        }
+    </script>
+
+</body>
+</html>
