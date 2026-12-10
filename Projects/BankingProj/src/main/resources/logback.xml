@@ -1,11 +1,7 @@
-<configuration>
-    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
-        <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss} %-5level %logger - %msg%n</pattern>
-        </encoder>
-    </appender>
+<configuration scan="false" debug="false">
+    <statusListener class="ch.qos.logback.core.status.NopStatusListener" />
 
-    <appender name="FILE" class="ch.qos.logback.core.FileAppender">
+    <appender name="BANKING_FILE" class="ch.qos.logback.core.FileAppender">
         <file>banking.log</file>
         <append>true</append>
         <encoder>
@@ -13,8 +9,11 @@
         </encoder>
     </appender>
 
+    <logger name="com.banking" level="INFO" additivity="false">
+        <appender-ref ref="BANKING_FILE" />
+    </logger>
+
     <root level="INFO">
-        <appender-ref ref="CONSOLE" />
-        <appender-ref ref="FILE" />
+        <appender-ref ref="BANKING_FILE" />
     </root>
 </configuration>
