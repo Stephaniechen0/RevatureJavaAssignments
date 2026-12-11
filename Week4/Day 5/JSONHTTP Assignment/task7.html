@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fetch Post</title>
+</head>
+<body>
+    <input type="number" id="postId" placeholder="Enter post ID">
+    <button onclick="getPost()">Fetch Post</button>
+    <div id="result"></div>
+
+    <script>
+        function getPost() {
+            const id = document.getElementById("postId").value;
+            const result = document.getElementById("result");
+
+            result.textContent = "Loading...";
+
+            fetch(`https://jsonplaceholder.typicode.com/posts/${id}`)
+                .then(response => {
+                    // fetch does not automatically reject for HTTP errors like 404.
+                    if (!response.ok) {
+                        throw new Error(`Request failed: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(post => {
+                    result.textContent = "";
+
+                    const title = document.createElement("h3");
+                    const body = document.createElement("p");
+
+                    title.textContent = post.title;
+                    body.textContent = post.body;
+
+                    result.appendChild(title);
+                    result.appendChild(body);
+                })
+                .catch(error => {
+                    if (error.message.includes("404")) {
+                        result.textContent = "Post not found (404)";
+                    } else {
+                        result.textContent = `Error: ${error.message}`;
+                    }
+                });
+        }
+    </script>
+</body>
+</html>

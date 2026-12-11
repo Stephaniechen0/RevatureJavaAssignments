@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard</title>
+</head>
+<body>
+    <input type="number" id="userId" placeholder="Enter user ID">
+    <button onclick="asyncFetch(document.getElementById('userId').value)">Show Dashboard</button>
+    <div id="result"></div>
+
+    <script>
+        async function asyncFetch(id) {
+            const result = document.getElementById("result");
+            result.textContent = "";
+            console.time("Process");
+
+            const userURL = `https://jsonplaceholder.typicode.com/users/${id}`;
+            const postsURL = `https://jsonplaceholder.typicode.com/posts?userId=${id}`;
+            const todosURL = `https://jsonplaceholder.typicode.com/todos?userId=${id}`;
+
+            try {
+                const [userRes, postsRes, todosRes] = await Promise.all([
+                    fetch(userURL),
+                    fetch(postsURL),
+                    fetch(todosURL)
+                ]);
+
+                if (!userRes.ok || !postsRes.ok || !todosRes.ok) {
+                    throw new Error(`HTTP Error: ${userRes.status}`);
+                }
+
+                const [user, posts, todos] = await Promise.all([
+                    userRes.json(),
+                    postsRes.json(),
+                    todosRes.json()
+                ]);
+
+                const name = document.createElement("h3");
+                const company = document.createElement("p");
+                const numberPosts = document.createElement("p");
+                const topThreePosts = document.createElement("ul");
+                const completed = document.createElement("p");
+
+                name.textContent = `Name: ${user.name}`;
+                company.textContent = `Company: ${user.company.name}`;
+                numberPosts.textContent = `Number of Posts: ${posts.length}`;
+
+                posts.slice(0, 3).forEach(post => {
+                    const li = document.createElement("li");
+                    li.textContent = post.title;
+                    topThreePosts.appendChild(li);
+                });
+
+                let comp = todos.filter(todo => todo.completed);
+                completed.textContent = `${comp.length} of ${todos.length} completed`;
+
+                result.appendChild(name);
+                result.appendChild(company);
+                result.appendChild(numberPosts);
+                result.appendChild(topThreePosts);
+                result.appendChild(completed);
+
+                console.log(`Name: ${user.name}`);
+                console.log(`Company: ${user.company.name}`);
+                console.log(`Number of Posts: ${posts.length}`);
+
+                posts.slice(0, 3).forEach(post => {
+                    console.log(post.title);
+                });
+
+                console.log(completed.textContent);
+            } catch (error) {
+                if (error.message.includes("404")) {
+                    result.textContent = "Post not found (404)";
+                } else {
+                    result.textContent = `Error: ${error.message}`;
+                }
+            } finally {
+                console.timeEnd("Process");
+            }
+        }
+    </script>
+</body>
+</html>

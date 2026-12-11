@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fetch Post</title>
+</head>
+<body>
+    <input type="number" id="postId" placeholder="Enter post ID">
+    <button onclick="getPostAsync(document.getElementById('postId').value)">Fetch Post</button>
+    <div id="result"></div>
+
+    <script>
+        async function getPostAsync(id) {
+            const result = document.getElementById("result");       
+            result.textContent = "Loading...";
+
+            try {
+                const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`);
+
+                if (!res.ok) {
+                    throw new Error(`Request failed: ${res.status}`);
+                }
+                const post = await res.json();
+                
+                result.textContent = "";
+
+                const title = document.createElement("h3");
+                const body = document.createElement("p");
+
+                title.textContent = post.title;
+                body.textContent = post.body;
+
+                result.appendChild(title);
+                result.appendChild(body);
+            } catch (error) {
+                if (error.message.includes("404")) {
+                    result.textContent = "Post not found (404)";
+                } else {
+                    result.textContent = `Error: ${error.message}`;
+                }
+            } finally {
+                console.log("Request completed.");
+            }
+        }
+    </script>
+</body>
+</html>
