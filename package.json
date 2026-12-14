@@ -1,0 +1,25 @@
+{
+  "name": "revaturejavaassignments",
+  "version": "1.0.0",
+  "description": "Revature Assignments for AI enabled Java Full Stack Developer\r TRNG 2500",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Stephaniechen0/RevatureJavaAssignments.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Stephaniechen0/RevatureJavaAssignments/issues"
+  },
+  "homepage": "https://github.com/Stephaniechen0/RevatureJavaAssignments#readme",
+  "devDependencies": {
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}
