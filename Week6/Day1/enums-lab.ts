@@ -75,3 +75,8 @@ function toOrderStatus(input : string) : OrderStatus | undefined {
 
 console.log("DELIVERED");
 console.log("LOST");
+
+/*
+numeric enum: easier to filter through, actual number values/auto values
+string enum: descriptive values
+*/
