@@ -201,3 +201,8 @@ let upi = new UpiPyament("asha@Bank");
 let card = new CardPayment("1234");
 console.log(upi.pay(500));
 console.log(card.pay(500));
+
+/*
+abstract class: template that child classes must have + can implement inside
+interface: template that child classes must have
+*/
