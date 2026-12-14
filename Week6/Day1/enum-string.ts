@@ -44,7 +44,7 @@ console.log(getUserTypeString(UserType.Teacher));
 console.log(getUserTypeString(UserType.LabStaff));
 console.log(getUserTypeString(UserType.Management));
 
-const user = {name: "steph", type: UserType.Teacher};
+const user = {name: "Steph", type: UserType.Teacher};
 console.log(JSON.stringify(user));
 
 
