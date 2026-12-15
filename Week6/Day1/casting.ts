@@ -25,3 +25,11 @@ const age = "25";
 const newAge = age as unknown as string;
 console.log(age);
 console.log(`${newAge} | ${typeof newAge}`);
+
+interface User {
+    name : string,
+    email : string 
+}
+
+const json = '{"name": "steph", "email": "lskdjf@gklja.com"}';
+const user = JSON.parse(json) as User;
