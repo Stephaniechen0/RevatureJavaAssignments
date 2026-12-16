@@ -126,6 +126,10 @@ public class UseBankOperations implements BankOperations {
 	BigDecimal readPositiveAmount(String prompt) {
 		while (true) {
 			String input = readRequiredString(prompt);
+			if (input.startsWith("-")) {
+				System.out.println("Amount cannot be negative.");
+				continue;
+			}
 			if (!AMOUNT_PATTERN.matcher(input).matches()) {
 				System.out.println("Amount must contain digits only, optionally with up to two decimal places.");
 				continue;
@@ -143,6 +147,10 @@ public class UseBankOperations implements BankOperations {
 	BigDecimal readNonNegativeAmount(String prompt) {
 		while (true) {
 			String input = readRequiredString(prompt);
+			if (input.startsWith("-")) {
+				System.out.println("Starting balance cannot be negative.");
+				continue;
+			}
 			if (!AMOUNT_PATTERN.matcher(input).matches()) {
 				System.out.println("Amount must contain digits only, optionally with up to two decimal places.");
 				continue;
@@ -290,11 +298,15 @@ public class UseBankOperations implements BankOperations {
 	@Override
 	public void depositMoney() throws NotFoundException, InvalidAmountException {
 		long accountNumber = readPositiveLong("Enter bank account number: ", "Bank account number");
-		BigDecimal deposit = readPositiveAmount("Enter amount to deposit: ");
 		DatabaseDAO dao = new DatabaseDAO();
 
 		try {
 			BankAccount account = new BankAccount(accountNumber);
+			if (dao.checkBalance(account) == null) {
+				throw new InvalidAccountException("Bank account with ID " + accountNumber + " not found.");
+			}
+
+			BigDecimal deposit = readPositiveAmount("Enter amount to deposit: ");
 			boolean success = dao.depositMoney(account, deposit);
 			if (!success) {
 				throw new InvalidAccountException("Bank account with ID " + accountNumber + " not found.");
@@ -311,11 +323,15 @@ public class UseBankOperations implements BankOperations {
 	@Override
 	public void withdrawMoney() throws NotFoundException, InvalidAmountException {
 		long accountNumber = readPositiveLong("Enter bank account number: ", "Bank account number");
-		BigDecimal withdrawal = readPositiveAmount("Enter amount to withdraw: ");
 		DatabaseDAO dao = new DatabaseDAO();
 
 		try {
 			BankAccount account = new BankAccount(accountNumber);
+			if (dao.checkBalance(account) == null) {
+				throw new InvalidAccountException("Bank account with ID " + accountNumber + " not found.");
+			}
+
+			BigDecimal withdrawal = readPositiveAmount("Enter amount to withdraw: ");
 			boolean success = dao.withdrawMoney(account, withdrawal);
 			if (!success) {
 				throw new InsufficientBalanceException("Insufficient balance for this withdrawal.");
@@ -356,12 +372,19 @@ public class UseBankOperations implements BankOperations {
 			throw new InvalidAccountException("Account numbers to receive and send cannot be the same.");
 		}
 
-		BigDecimal transfer = readPositiveAmount("Enter amount to transfer: ");
 		DatabaseDAO dao = new DatabaseDAO();
-
 		try {
 			BankAccount senderAccount = new BankAccount(senderNumber);
 			BankAccount receiverAccount = new BankAccount(receiverNumber);
+
+			if (dao.checkBalance(senderAccount) == null) {
+				throw new InvalidAccountException("Sender account with ID " + senderNumber + " not found.");
+			}
+			if (dao.checkBalance(receiverAccount) == null) {
+				throw new InvalidAccountException("Receiver account with ID " + receiverNumber + " not found.");
+			}
+
+			BigDecimal transfer = readPositiveAmount("Enter amount to transfer: ");
 			boolean success = dao.fundTransfer(senderAccount, receiverAccount, transfer);
 			if (!success) {
 				throw new InsufficientBalanceException("Insufficient balance for transfer.");

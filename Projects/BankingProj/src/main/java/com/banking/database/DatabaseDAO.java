@@ -403,7 +403,8 @@ public class DatabaseDAO {
                         rs.getLong("account_number"),
                         rs.getString("transaction_type"),
                         rs.getBigDecimal("amount"),
-                        rs.getTimestamp("transaction_date")
+                        rs.getTimestamp("transaction_date"),
+                        rs.getString("transaction_reference")
                     ));
                 }
             }

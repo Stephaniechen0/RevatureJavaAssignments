@@ -10,13 +10,20 @@ public class Transaction {
     String transType;
     BigDecimal amount;
     Timestamp transactionDate;
+    String transactionReference;
 
     public Transaction(int transID, long accountNumber, String transType, BigDecimal amount, Timestamp transactionDate) {
+        this(transID, accountNumber, transType, amount, transactionDate, null);
+    }
+
+    public Transaction(int transID, long accountNumber, String transType, BigDecimal amount,
+                       Timestamp transactionDate, String transactionReference) {
         this.transID = transID;
         this.accountNumber = accountNumber;
         this.transType = transType;
         this.amount = amount;
         this.transactionDate = transactionDate;
+        this.transactionReference = transactionReference;
     }
 
     public int getTransID() {
@@ -39,12 +46,22 @@ public class Transaction {
         return transactionDate;
     }
 
+    public String getTransactionReference() {
+        return transactionReference;
+    }
+
     @Override
     public String toString() {
-        return "Transaction ID: " + transID +
-               "\nAccount Number: " + accountNumber +
-               "\nType: " + transType +
-               "\nAmount: $" + amount +
-               "\nDate: " + transactionDate;
+        String result = "Transaction ID: " + transID +
+                        "\nAccount Number: " + accountNumber +
+                        "\nType: " + transType +
+                        "\nAmount: $" + amount +
+                        "\nDate: " + transactionDate;
+
+        if (transactionReference != null && !transactionReference.trim().isEmpty()) {
+            result += "\nReference: " + transactionReference;
+        }
+
+        return result;
     }
 }
