@@ -11,8 +11,11 @@ import com.banking.operations.UseBankOperations;
 public class BankingManagementSystem {
 	// Starts the banking menu and sends each menu choice to the operation class.
 	public static void main(String[] args) {
-		BankOperations bms = new UseBankOperations();
-		
+		run(new UseBankOperations());
+	}
+
+	public static void run(BankOperations bms) {
+
 		boolean exit = false;
 		int choice = 0;
 		while (!exit) {

@@ -24,16 +24,25 @@ import com.banking.model.BankAccount;
 public class UseBankOperations implements BankOperations {
 	// Scanner allows normal console input or an injected scanner in tests.
 	private final Scanner scanner;
+	private final DatabaseDAO dao;
 
 	public UseBankOperations() {
-		this(new Scanner(System.in));
+		this(new Scanner(System.in), new DatabaseDAO());
 	}
 
 	UseBankOperations(Scanner scanner) {
+		this(scanner, new DatabaseDAO());
+	}
+
+	UseBankOperations(Scanner scanner, DatabaseDAO dao) {
 		if (scanner == null) {
 			throw new IllegalArgumentException("Scanner cannot be null.");
 		}
+		if (dao == null) {
+			throw new IllegalArgumentException("DatabaseDAO cannot be null.");
+		}
 		this.scanner = scanner;
+		this.dao = dao;
 	}
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(UseBankOperations.class);
@@ -213,8 +222,6 @@ public class UseBankOperations implements BankOperations {
 		String email = readValidEmail();
 		String phone = readValidPhone();
 		
-		DatabaseDAO dao = new DatabaseDAO();
-		
 		try {
 			Customer customer = new Customer(name, email, phone);
 			int customerId = dao.addCustomer(customer);
@@ -231,7 +238,6 @@ public class UseBankOperations implements BankOperations {
 	@Override
 	public void createBankAccount() throws NotFoundException, InvalidAmountException {
 		int customerId = readPositiveInteger("Enter customer ID: ", "Customer ID");
-		DatabaseDAO dao = new DatabaseDAO();
 
 		try {
 			Customer customerLookup = new Customer(customerId, null, null, null);
@@ -277,7 +283,6 @@ public class UseBankOperations implements BankOperations {
 	@Override
 	public void viewCustomer() throws NotFoundException {
 		int customerId = readPositiveInteger("Enter customer ID: ", "Customer ID");
-		DatabaseDAO dao = new DatabaseDAO();
 
 		try {
 			Customer customerLookup = new Customer(customerId, null, null, null);
@@ -298,7 +303,6 @@ public class UseBankOperations implements BankOperations {
 	@Override
 	public void depositMoney() throws NotFoundException, InvalidAmountException {
 		long accountNumber = readPositiveLong("Enter bank account number: ", "Bank account number");
-		DatabaseDAO dao = new DatabaseDAO();
 
 		try {
 			BankAccount account = new BankAccount(accountNumber);
@@ -323,7 +327,6 @@ public class UseBankOperations implements BankOperations {
 	@Override
 	public void withdrawMoney() throws NotFoundException, InvalidAmountException {
 		long accountNumber = readPositiveLong("Enter bank account number: ", "Bank account number");
-		DatabaseDAO dao = new DatabaseDAO();
 
 		try {
 			BankAccount account = new BankAccount(accountNumber);
@@ -348,7 +351,6 @@ public class UseBankOperations implements BankOperations {
 	@Override
 	public void checkBalance() throws NotFoundException {
 		long accountNumber = readPositiveLong("Enter bank account number: ", "Bank account number");
-		DatabaseDAO dao = new DatabaseDAO();
 
 		try {
 			BankAccount account = new BankAccount(accountNumber);
@@ -372,7 +374,6 @@ public class UseBankOperations implements BankOperations {
 			throw new InvalidAccountException("Account numbers to receive and send cannot be the same.");
 		}
 
-		DatabaseDAO dao = new DatabaseDAO();
 		try {
 			BankAccount senderAccount = new BankAccount(senderNumber);
 			BankAccount receiverAccount = new BankAccount(receiverNumber);
@@ -401,7 +402,6 @@ public class UseBankOperations implements BankOperations {
 	@Override
 	public void transactionHistory() throws NotFoundException {
 		long accountNumber = readPositiveLong("Enter bank account number: ", "Bank account number");
-		DatabaseDAO dao = new DatabaseDAO();
 
 		try {
 			BankAccount account = new BankAccount(accountNumber);

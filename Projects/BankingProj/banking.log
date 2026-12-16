@@ -26,3 +26,12 @@
 2026-12-16 12:55:29 INFO  com.banking.operations.UseBankOperations - Deposited $25 into account 1000000238
 2026-12-16 12:55:51 INFO  com.banking.operations.UseBankOperations - Withdrew $10.10 from account 1000000238
 2026-12-16 12:56:09 INFO  com.banking.operations.UseBankOperations - Transferred $1 from account 1000000179 to account 1000000238
+2026-12-16 13:01:16 INFO  com.banking.operations.UseBankOperations - Deposited $2000 into account 1000000179
+2026-12-16 14:20:48 INFO  com.banking.operations.UseBankOperations - Deposited $25.00 into account 1001
+2026-12-16 14:20:48 INFO  com.banking.operations.UseBankOperations - Transferred $50.00 from account 1001 to account 1002
+2026-12-16 14:21:18 INFO  com.banking.operations.UseBankOperations - Deposited $25.00 into account 1001
+2026-12-16 14:21:18 INFO  com.banking.operations.UseBankOperations - Transferred $50.00 from account 1001 to account 1002
+2026-12-16 14:21:51 INFO  com.banking.operations.UseBankOperations - Deposited $25.00 into account 1001
+2026-12-16 14:21:51 INFO  com.banking.operations.UseBankOperations - Transferred $50.00 from account 1001 to account 1002
+2026-12-16 14:27:25 INFO  com.banking.operations.UseBankOperations - Deposited $0.1 into account 1000000437
+2026-12-16 14:27:52 INFO  com.banking.operations.UseBankOperations - Transferred $0.01 from account 1000000437 to account 1000000179
