@@ -1,0 +1,34 @@
+{
+  "products": [
+    {
+      "pname": "Laptop 1",
+      "price": 2000,
+      "id": "1"
+    },
+    {
+      "pname": "Phone",
+      "price": 1000,
+      "id": "2"
+    },
+    {
+      "pname": "Tablet",
+      "price": 500,
+      "id": "3"
+    },
+    {
+      "pname": "Monitor",
+      "price": 400,
+      "id": "4"
+    },
+    {
+      "id": "E58fyBp",
+      "pname": "Marshmellow",
+      "price": "1"
+    },
+    {
+      "id": "lvTdACk",
+      "pname": "Hot Chocolate Mix",
+      "price": "5"
+    }
+  ]
+}
