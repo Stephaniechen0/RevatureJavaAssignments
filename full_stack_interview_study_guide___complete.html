@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Full Stack Interview Study Guide</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#f0f2f5;color:#1f2333}
+header{background:linear-gradient(135deg,#1e1b5e,#3b2a8f);color:#fff;padding:18px 24px}
+header h1{font-size:1.35rem}
+header p{font-size:0.82rem;opacity:.8;margin-top:4px}
+.search-wrap{padding:14px 24px;background:#fff;border-bottom:1px solid #e3e3ee}
+.search-wrap input{width:100%;padding:9px 14px;border:1px solid #d1d5db;border-radius:8px;font-size:.93rem;outline:none}
+.search-wrap input:focus{border-color:#3b2a8f}
+.tabs{background:#fff;border-bottom:2px solid #e3e3ee;overflow-x:auto;white-space:nowrap;padding:0 16px}
+.tab-btn{display:inline-block;padding:11px 13px;border:none;background:none;cursor:pointer;font-size:.82rem;font-weight:500;color:#6b7280;border-bottom:3px solid transparent;transition:all .2s}
+.tab-btn:hover{color:#3b2a8f}
+.tab-btn.active{color:#3b2a8f;border-bottom-color:#3b2a8f;font-weight:700}
+.content{max-width:860px;margin:22px auto;padding:0 20px}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.sec-title{font-size:1.05rem;font-weight:700;color:#1e1b5e;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #e3e3ee}
+.qa{background:#fff;border:1px solid #e3e3ee;border-radius:10px;margin-bottom:9px;overflow:hidden}
+.qq{padding:13px 16px;cursor:pointer;font-weight:600;font-size:.93rem;display:flex;justify-content:space-between;align-items:center;transition:background .2s;gap:12px}
+.qq:hover{background:#f7f7fb}
+.qq.open{background:#f0eeff;color:#3b2a8f}
+.arrow{font-size:.7rem;flex-shrink:0;transition:transform .2s}
+.qq.open .arrow{transform:rotate(180deg)}
+.aa{display:none;padding:13px 16px;border-top:1px solid #e3e3ee;font-size:.88rem;line-height:1.75;color:#374151}
+.aa.show{display:block}
+.code{background:#1e1b5e;color:#e8e3ff;padding:10px 13px;border-radius:6px;font-family:'Courier New',monospace;font-size:.8rem;margin:9px 0;white-space:pre-wrap;overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;margin:9px 0;font-size:.86rem}
+.tbl th{background:#f0eeff;color:#1e1b5e;padding:7px 11px;text-align:left;white-space:nowrap}
+.tbl td{padding:7px 11px;border-top:1px solid #e3e3ee;vertical-align:top}
+.tbl tr:nth-child(even) td{background:#fafafa}
+.none{text-align:center;padding:44px;color:#6b7280}
+.sr-label{font-size:.72rem;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding:0 2px;margin-bottom:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 Full Stack Interview Study Guide</h1>
+  <p>HTTP &nbsp;·&nbsp; HTML &nbsp;·&nbsp; CSS &nbsp;·&nbsp; Wireframes &nbsp;·&nbsp; JavaScript &nbsp;·&nbsp; DOM &nbsp;·&nbsp; JS HTTP &nbsp;·&nbsp; TypeScript</p>
+</header>
+<div class="search-wrap">
+  <input id="si" type="text" placeholder="🔍 Search any topic or keyword across all sections..." oninput="doSearch(this.value)">
+</div>
+<div class="tabs" id="tabs"></div>
+<div class="content">
+  <div id="sr"></div>
+  <div id="panels"></div>
+</div>
+<script>
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function tbl(t){
+  let h='<table class="tbl"><thead><tr>';
+  t.h.forEach(c=>{h+='<th>'+esc(c)+'</th>'});
+  h+='</tr></thead><tbody>';
+  t.r.forEach(row=>{h+='<tr>';row.forEach(c=>{h+='<td>'+esc(c)+'</td>'});h+='</tr>'});
+  return h+'</tbody></table>';
+}
+function buildQA(item,id){
+  const wrap=document.createElement('div');wrap.className='qa';
+  const q=document.createElement('div');q.className='qq';
+  q.innerHTML='<span>'+esc(item.q)+'</span><span class="arrow">▼</span>';
+  const a=document.createElement('div');a.className='aa';
+  let html='';
+  if(item.a) html+='<div>'+esc(item.a).replace(/\n/g,'<br>')+'</div>';
+  if(item.t) html+=tbl(item.t);
+  if(item.c) html+='<div class="code">'+esc(item.c)+'</div>';
+  if(item.a2) html+='<div style="margin-top:8px">'+esc(item.a2).replace(/\n/g,'<br>')+'</div>';
+  a.innerHTML=html;
+  q.onclick=()=>{q.classList.toggle('open');a.classList.toggle('show')};
+  wrap.appendChild(q);wrap.appendChild(a);
+  return wrap;
+}
+
+const D=[
+{id:'http',label:'HTTP',qa:[
+{q:'What is HTTP and what makes it "stateless"?',
+a:'HTTP (HyperText Transfer Protocol) is a protocol that defines how communication happens between browsers and servers. Other protocols include FTP, SMTP, HTTPS, Telnet.\n\nStateless means the server does not remember previous requests. Each request is completely independent — the browser and server do not keep an open connection between requests. The connection is closed after each response cycle.'},
+{q:'What are the main HTTP methods and when do you use each?',
+a:'GET — retrieves data from a server. Data is sent in the URL as query parameters. Used for reading resources.\n\nPOST — sends/submits data to a server. Data goes in the request body (not the URL), so it is better for sensitive or large data. Used for creating resources, logging in, submitting forms.\n\nOther methods: PUT (update/replace), DELETE (remove), PATCH (partial update).',
+c:'// GET request — data in URL\nGET /users?id=5 HTTP/1.1\n\n// POST request — data in body\nPOST /users HTTP/1.1\nContent-Type: application/json\n\n{ "name": "Asha" }'},
+{q:'What happens during the HTTP request/response lifecycle?',
+a:'1. Browser sends an HTTP request to the server (e.g. GET /index.html)\n2. Server processes the request\n3. Server sends back an HTTP response (status code + content)\n4. Connection is closed\n\nEach request/response cycle is independent — this is what makes HTTP stateless.'},
+{q:'What are common HTTP status codes?',
+a:'',t:{h:['Code','Meaning'],r:[['200 OK','Request succeeded'],['201 Created','Resource was created (after POST)'],['301 Moved Permanently','Redirect to a new URL'],['400 Bad Request','Request was malformed'],['401 Unauthorized','Not authenticated'],['403 Forbidden','Authenticated but not allowed'],['404 Not Found','Resource does not exist'],['500 Internal Server Error','Something broke on the server']]}},
+{q:'What are HTTP headers?',
+a:'Headers are key-value pairs sent with both requests and responses. They provide metadata about the communication.\n\nCommon request headers:\n• Content-Type — format of the body (e.g. application/json)\n• Authorization — tokens or credentials\n• Accept — what format the client can handle\n\nCommon response headers:\n• Content-Type — format of the response body\n• Cache-Control — how long the response can be cached\n• Set-Cookie — instructs the browser to store a cookie'},
+{q:'What are HTTP cookies and what are they used for?',
+a:'Cookies are small pieces of data the server asks the browser to store and send back on later requests. They let a stateless protocol "remember" users.\n\nHow they work:\n1. Server sends: Set-Cookie: sessionId=abc123\n2. Browser stores it\n3. Browser sends: Cookie: sessionId=abc123 on future requests\n\nUse cases: sessions/login, personalisation (language, theme, cart), tracking.\n\nKey cookie attributes: Expires/Max-Age · Domain · Path · Secure · HttpOnly · SameSite'}
+]},
+{id:'html',label:'HTML',qa:[
+{q:'What is HTML?',
+a:'HTML stands for HyperText Markup Language. It is a markup language used to create web pages.\n\n• HyperText — the ability to link between pages via hyperlinks\n• Markup Language — uses tags (angle brackets like <p>) to define the structure and formatting of content\n\nBrowsers parse elements and their attributes to decide how to render the page. HTML is the structure layer — CSS handles style, JavaScript handles behaviour.'},
+{q:'What is the DOCTYPE declaration and why does it matter?',
+a:'The DOCTYPE declaration tells the browser what type of document it is rendering so the page displays accurately.\n\n• NOT a tag — it is a declaration\n• Must be the very first line of every HTML file\n• Tells the browser which HTML version is being used\n• Case-insensitive: <!DOCTYPE html>, <!doctype html>, and <!DocType html> all work',
+c:'<!DOCTYPE html>\n<html>\n  ...\n</html>'},
+{q:'What is the Document Object Model (DOM)?',
+a:'The DOM is what the browser creates when it reads HTML. It converts the HTML into a tree of objects (nodes) that JavaScript can read and change. When you change a DOM object, the page changes immediately.\n\nNode types: document, element, text, comment.\n\nEach tag becomes a node. <body> is the parent of <h1>, <p> and <a>, which are siblings of each other.',
+c:'<html>\n  <head><title>My Page</title></head>\n  <body>\n    <h1>Hello</h1>\n    <p>Welcome!</p>\n    <a href="#">Link</a>\n  </body>\n</html>\n\n// DOM tree:\n// document -> html -> head -> title\n//                  -> body -> h1, p, a'},
+{q:'What are HTML attributes?',
+a:'Attributes are key/value pairs written inside an opening tag that give metadata and context to the element. Most are context-sensitive — using one on the wrong element has no effect or causes errors.',
+t:{h:['Attribute','Purpose'],r:[['id="value"','Unique identifier for one element'],['class="value"','Groups elements for styling/scripting (multiple values allowed)'],['style="key:value"','Sets inline CSS directly on the element'],['href="value"','Specifies link destination on <a> elements']]}},
+{q:'What is the difference between block and inline elements?',
+a:'Block elements — start on a new line and take the full available width.\nExamples: <div>, <p>, <h1>-<h6>, <ul>, <table>, <section>, <article>\n\nInline elements — flow within surrounding text, only as wide as their content.\nExamples: <span>, <a>, <strong>, <em>, <img>, <input>\n\nRule of thumb: block elements are for structure/layout; inline elements are for styling or linking within text.'},
+{q:'What are the mandatory elements of every HTML document?',
+a:'',t:{h:['Element','Purpose'],r:[['<!DOCTYPE html>','Declares HTML version — must be line 1'],['<html>','Root element that wraps everything'],['<head>','Metadata — not visible on page (links to CSS/JS, title)'],['<title>','Sets the page title shown in the browser tab'],['<body>','Contains all visible page content']]}},
+{q:'What are the key HTML elements you should know?',
+a:'',t:{h:['Element','Description'],r:[['<p>','Paragraph of text'],['<div>','Generic block container for grouping/styling'],['<br>','Line break (self-closing)'],['<a>','Anchor — hyperlinks using the href attribute'],['<h1>–<h6>','Headings — 6 levels, h1 is largest/most important'],['<ul> / <ol>','Unordered (bullets) or ordered (numbered) list — used with <li>'],['<img>','Embeds an image — requires src and alt attributes'],['<table>','Tabular data — uses <tr>, <th>, <td>, <thead>, <tbody>'],['<span>','Generic inline container'],['<section> / <article>','Semantic grouping of content']]}},
+{q:'What are the features and applications of HTML?',
+a:'Features: creates structure, adds semantic meaning, platform-independent (Windows/Mac/Linux), case-insensitive (<P> and <p> are the same), multimedia support (video, audio, images), enables links and references.\n\nApplications:\n• Web page development\n• Navigation between pages (anchor tags)\n• Embedding media\n• Client-side storage (HTML5 localStorage, IndexedDB)\n• Game development (HTML5 <canvas>)\n• Data entry and validation (HTML5 forms)\n• Native browser APIs (drag-and-drop, fullscreen)'}
+]},
+{id:'forms',label:'HTML Forms',qa:[
+{q:'What is an HTML form and what is it used for?',
+a:'An HTML form is a section of a page that contains interactive controls for collecting information from a user. When submitted, the data is sent to a web server as an HTTP request, and the server provides a response.\n\nForms can contain: text fields, password fields, checkboxes, radio buttons, dropdowns, and more. Create a form with the <form> tag and its action and method attributes.'},
+{q:'What are the main HTML form elements?',
+a:'',t:{h:['Element','Description'],r:[['<form>','Wraps the form and contains all controls'],['<input>','Versatile single-line input — type attribute sets the kind'],['<label>','Associates descriptive text with a control (for accessibility)'],['<button>','Clickable button — submits the form by default inside a <form>'],['<select>','Drop-down list of options'],['<option>','An item inside <select>'],['<textarea>','Multi-line text input'],['<fieldset>','Groups related controls'],['<legend>','Caption for a <fieldset>']]}},
+{q:'What input types does HTML provide?',
+a:'',t:{h:['Type','Description'],r:[['text','Single-line text'],['password','Characters are masked'],['email','Browser checks for valid email format'],['number','Numbers only, with up/down arrows'],['date','Opens a date picker'],['checkbox','Tick zero or more options'],['radio','Pick exactly one from a group'],['file','Upload a file'],['range','Slider between min and max'],['color','Opens a color picker'],['submit','Button that sends the form'],['hidden','Value is sent but not shown to the user']]},
+a2:'Common input attributes: name, value, placeholder, required'},
+{q:'How do <select> and multi-select work?',
+a:'<select> creates a drop-down list. Add the multiple attribute to let users choose more than one option.\n\nSingle select — user picks one; the selected attribute sets the default. Submits: country=in\nMulti select — user Ctrl/Cmd-clicks to pick several. Submits: skills=html&skills=js\n\nGroup options with <optgroup label="...">',
+c:'<!-- Single select -->\n<select name="country">\n  <option value="us">USA</option>\n  <option value="in" selected>India</option>\n</select>\n\n<!-- Multi select -->\n<select name="skills" multiple size="4">\n  <option value="html">HTML</option>\n  <option value="css">CSS</option>\n  <option value="js">JavaScript</option>\n</select>'},
+{q:'What is HTML5 validation?',
+a:'HTML5 validation lets the browser check form input before submission — with no JavaScript needed.\n\nKey validation attributes:\n• required — field must not be empty\n• type="email" — browser checks for valid email format\n• pattern="[0-9]{5}" — input must match a regular expression\n• min / max — number range limits\n• minlength / maxlength — character count limits\n\nTurn off browser validation with novalidate on the <form> tag.\n\nIMPORTANT: Always validate on the server too — users can bypass browser checks.',
+c:'<input type="email" name="email" required>\n<input type="text" name="zip" pattern="[0-9]{5}" title="5-digit ZIP">\n\n<!-- Turn off browser validation -->\n<form novalidate>...</form>'},
+{q:'How does form submission work? What is the role of action and method?',
+a:'When a form is submitted, the browser collects all named input values and sends them as an HTTP request.\n\n• action — the URL the data is sent to (e.g. /login)\n• method — the HTTP method: GET or POST\n\nGET: data is appended to the URL as query parameters (?name=Asha&email=...). Visible in the browser address bar. Use for search forms.\n\nPOST: data goes in the request body. NOT visible in the URL. Use for login, sign-up, or any sensitive data.\n\nAfter submission the server processes the data and sends a response.',
+c:'<form action="/login" method="POST">\n  <input type="text" name="username">\n  <input type="password" name="password">\n  <button type="submit">Log In</button>\n</form>'}
+]},
+{id:'css',label:'CSS',qa:[
+{q:'What is CSS and what is its relationship to HTML?',
+a:'CSS (Cascading Style Sheets) describes how HTML looks. HTML is the structure; CSS is the presentation: colours, fonts, spacing and layout.\n\nA CSS rule = a selector + a declaration block.\nEach declaration is property: value;\nOne stylesheet can restyle every page of a site.',
+c:'/* selector     declaration block */\nbody {\n  font-family: "Segoe UI", sans-serif;\n  color: #1f2333;\n  background-color: #f7f7fb;\n}'},
+{q:'What are the three ways to apply CSS?',
+a:'',t:{h:['Method','How','When to use'],r:[['Inline','style attribute on the element','Quick tests only — highest priority, hardest to maintain'],['Internal','<style> tag in <head>','Single-page demos or email templates'],['External (recommended)','<link rel="stylesheet" href="styles.css">','All real projects — one file styles every page, cached by browser']]}},
+{q:'What are the CSS property families?',
+a:'',t:{h:['Family','Common Properties'],r:[['Colour','color, background-color, opacity'],['Text','font-family, font-size, font-weight, line-height, text-align'],['Spacing','margin, padding, gap'],['Box','width, height, border, border-radius'],['Layout','display, position, flex, grid']]},
+a2:'Units: px is fixed; rem scales with the root font size; % is relative to the parent.'},
+{q:'What are element, class, and ID selectors?',
+a:'Element selector — targets all elements of a tag type. E.g. h2 matches every <h2>. Can group selectors: h1, h2, h3. The * universal selector matches everything. Used for site-wide defaults.\n\nClass selector (.btn) — reusable. Many elements can share it, and one element can have several: class="btn btn-primary". Style with classes as your default.\n\nID selector (#hero) — unique. Only one element per page should have a given ID. Also used as link targets (href="#hero"). IDs are hard to override — keep them for anchors, forms and JavaScript, not styling.'},
+{q:'What are sibling selectors in CSS?',
+a:'Sibling selectors style an element based on what comes before it among siblings (elements sharing the same parent).\n\nAdjacent sibling (A + B) — selects the immediately following sibling (first one only).\n\nGeneral sibling (A ~ B) — selects ALL following siblings.',
+c:'/* Only the first <p> after the .avatar image */\n.avatar + p {\n  font-size: 1.15rem;\n  font-weight: 600;\n}\n\n/* Every <p> after the .avatar image */\n.avatar ~ p {\n  max-width: 60ch;\n  text-align: center;\n}\n\n/* Gap between two adjacent buttons */\n.btn + .btn { margin-left: 0.5rem; }'},
+{q:'What are advanced selectors — descendant, child, pseudo-classes, pseudo-elements, and attribute selectors?',
+a:'Descendant ( ) and child (>) selectors:\n• Space (descendant) — matches any depth inside: .skill-list li\n• > (direct child) — matches direct children only: .nav > ul > li\n\nPseudo-classes — match by state or position:\n• :hover — element being hovered\n• :nth-child(odd) — odd-numbered children\n• :first-child — the first child element\n\nPseudo-elements — insert generated content:\n• ::before — insert before an element\n• ::after — insert after an element\n\nAttribute selectors — match by an attribute or its value:\n• a[target="_blank"] — links that open in a new tab',
+c:'/* Descendant vs direct child */\n.skill-list li { color: purple; }  /* any depth */\n.nav > ul > li { color: blue; }    /* direct only */\n\n/* Pseudo-class: stripe odd rows */\n.skill-list li:nth-child(odd) { background: #ece9fb; }\n\n/* Pseudo-element: arrow after new-tab links */\na[target="_blank"]::after { content: " ↗"; }\n\n/* Attribute selector */\na[target="_blank"] { font-weight: 600; }'},
+{q:'What is the CSS cascade? How does the browser decide which rule wins?',
+a:'When two rules set the same property on the same element, the browser resolves the conflict in this exact order:\n\n1. Importance — !important beats everything (avoid using it)\n2. Origin — your stylesheet beats browser defaults\n3. Specificity — the more specific selector wins\n4. Source order — if everything else is equal, the last rule written wins\n\nInheritance — text properties like color and font-family flow down to children automatically. Box properties like padding and border do not inherit.'},
+{q:'What is CSS specificity?',
+a:'Specificity is a score that determines which rule wins when multiple rules target the same element. The more specific selector always wins, regardless of order.',
+t:{h:['Selector Type','Example','Score'],r:[['ID selector','#demo','100'],['Class selector','.message','10'],['Element selector','p','1']]},
+a2:'Key point: an ID outweighs any number of classes. Order only breaks ties when specificity scores are equal. #demo wins even if it is written first.'},
+{q:'What is the CSS box model?',
+a:'Every HTML element is a rectangular box made of four layers (from inside out):\n\n1. Content — the actual text or image (width × height)\n2. Padding — space between content and border (inside the border)\n3. Border — the border line itself\n4. Margin — space outside the border, between this element and others\n\nbox-sizing: border-box — makes width include padding and border, so a 300px card stays 300px. This is the recommended default (apply with * { box-sizing: border-box; }).'},
+{q:'What is Flexbox and when do you use it?',
+a:'Flexbox (Flexible Box Layout) is a one-dimensional CSS layout model. A parent set to display: flex lays out its direct children in a row or column, distributing space and alignment between them.\n\nUse Flexbox for: navbars, rows of items, vertically centering content, wrapping tag chips, stacked forms.',
+t:{h:['Property','What it does'],r:[['display: flex','Turns on flex layout'],['flex-direction','row (default) or column'],['justify-content','Distributes space on the main axis'],['align-items','Aligns items on the cross axis'],['gap','Space between items'],['flex-wrap','Allows items to wrap to a new line']]}},
+{q:'What is responsive web design?',
+a:'Responsive web design means one page that adapts to every screen size — from phone to desktop.\n\nTechniques:\n• Viewport meta tag in <head> — tells mobile browsers to use the device\'s actual width\n• Fluid sizes — %, rem, max-width instead of fixed px\n• Flexible images — img { max-width: 100% }\n• Media queries — change CSS rules at specific screen-width breakpoints',
+c:'<!-- Viewport meta tag -->\n<meta name="viewport" content="width=device-width, initial-scale=1">\n\n/* Media queries */\n@media (max-width: 900px) {\n  .card-grid { grid-template-columns: repeat(2, 1fr); }\n}\n@media (max-width: 600px) {\n  .site-header { flex-direction: column; }\n  .card-grid { grid-template-columns: 1fr; }\n}'},
+{q:'What are CSS variables (custom properties)?',
+a:'CSS variables let you name a value once and reuse it everywhere. Change it in one place and the whole site updates.\n\n• Declare with --name: value — usually on :root to make it global\n• Use with var(--name) — optional fallback: var(--primary-color, blue)\n• They cascade and inherit like any CSS property\n• They can change inside a media query (useful for dark mode)',
+c:':root {\n  --primary-color: #4F46E5;\n  --space-3: 24px;\n  --max-width: 1200px;\n}\n\nbody { background: var(--primary-color); }\n.card { border: 1px solid var(--primary-color, blue); }'},
+{q:'What is CSS Grid and how does it differ from Flexbox?',
+a:'CSS Grid is a two-dimensional layout system (rows AND columns at the same time). Flexbox arranges items in one direction (a single line); Grid arranges an entire area.\n\nUse Grid for: page layouts, card grids, any layout needing both rows and columns.',
+t:{h:['Property','What it does'],r:[['display: grid','Turns on grid layout'],['grid-template-columns','Defines column sizes'],['fr unit','A share of the available free space'],['repeat(3, 1fr)','Three equal columns'],['gap','Gutters between cells'],['grid-column: span 2','Make a cell span two columns']]},
+a2:'Pro tip: repeat(auto-fit, minmax(250px, 1fr)) is responsive with no media query at all.'}
+]},
+{id:'wire',label:'Wireframes',qa:[
+{q:'What is a wireframe?',
+a:'A wireframe is a simplified visual blueprint of a screen. It shows where things go and how they relate — with no colour, imagery or final copy. Like an architect\'s floor plan: it names the kitchen before anyone picks tiles.\n\nA wireframe covers three things:\n• Structure — what sections the page has and in what order\n• Content — what goes in each section (heading, image, form, list)\n• Behaviour — what users can click, type or open, and where it leads\n\nWireframes come before visual design. They let teams agree on structure while mistakes are still cheap to fix.'},
+{q:'What are the three fidelity levels of wireframes?',
+a:'',t:{h:['Type','Looks like','Made with','Best for'],r:[['Low-fidelity','Rough sketch, boxes and squiggles','Paper, whiteboard, Balsamiq','Exploring ideas fast'],['Mid-fidelity','Clean grey boxes, real labels','Figma, Sketch, Whimsical','Agreeing on layout and flow'],['High-fidelity','Near-final screen, real copy & images','Figma, Adobe XD, Penpot','User testing and developer/AI handoff']]},
+a2:'Test with 3–5 users before moving up a fidelity level. Iterate.'},
+{q:'What are wireframe best practices?',
+a:'• Start right — one main goal per screen. Know the user. Sketch the flow first.\n• Layout — mobile-first, on a grid. One primary call to action. Use familiar patterns.\n• Content — use realistic text early. Plan for long content and empty states.\n• Communication — stay greyscale until approved. Annotate behaviour. Name your screens.\n• Accessibility — mark heading levels. 44px touch targets. Define focus order. Do not rely on colour alone.\n• Process — test with 3–5 users before moving up a fidelity level.'},
+{q:'How do you use AI to generate HTML/CSS from a wireframe?',
+a:'Four ways to give the AI your wireframe:\n• Image — upload a photo of a sketch (best for lo-fi/mid-fi drawings)\n• Text description — describe each section top to bottom (best for precise control)\n• ASCII layout — paste a text sketch of the structure\n• Design tool export — use a design-to-code plugin (best for hi-fi with exact specs)\n\nSeven-step workflow:\n1. Prepare the wireframe — label sections with spacing, colour and type specs\n2. Write a specific prompt — stack, layout, responsive and accessibility rules\n3. Generate a first draft — semantic HTML + a separate CSS file\n4. Run it in a browser — resize to check each breakpoint\n5. Review the code — use the checklist\n6. Iterate one change at a time — e.g. "stack the cards under 640px"\n7. Integrate and own it — your naming, CSS variables, version control'},
+{q:'What should you review in AI-generated HTML/CSS? What are common pitfalls?',
+a:'Never ship AI output without reviewing it. Check:\n• Matches the wireframe? — compare order, alignment and spacing side by side\n• Semantic HTML? — header, nav, main, section, one h1, no <div> used as a button\n• Responsive? — test at 375, 768 and 1280px wide\n• Accessible? — alt text, Tab through the page, check contrast, run Lighthouse or axe\n• Maintainable CSS? — repeated values should be variables; remove unused rules\n• Valid? — run HTML through the W3C validator\n\nCommon pitfalls:\n• Vague prompt → generic page (fix: name every section, its content and layout rule)\n• AI invents content (fix: say "use only the content listed")\n• Fixed pixel widths break on mobile (fix: ask for mobile-first CSS with Grid/Flexbox)\n• Mobile menu not working (fix: ask for the toggle button and its JavaScript)'}
+]},
+{id:'js',label:'JavaScript',qa:[
+{q:'What is JavaScript?',
+a:'JavaScript is a high-level, interpreted programming language that adds functionality and behaviour to web pages. HTML structures, CSS styles, JS makes pages respond to clicks, forms and live data.\n\nBorn in 1995, written by Brendan Eich at Netscape. It is the only language every browser runs natively.\n\nNote: JavaScript is NOT related to Java. Similar curly-brace syntax, but dynamically typed, no compile step, and objects built on prototypes.'},
+{q:'Where is JavaScript used?',
+a:'JavaScript runs at every layer of a modern application:',
+t:{h:['Area','Technologies'],r:[['Frontend Development','React, Angular, Vue'],['Backend Development','Node.js, Express.js'],['Mobile Development','React Native'],['Desktop Applications','Electron'],['Full Stack Development','MERN Stack'],['Testing','Playwright, Cypress']]},
+a2:'One language, every layer — the same JavaScript runs in the browser, on the server, on phones, on desktops, and in test automation.'},
+{q:'What are the key features of JavaScript?',
+a:'• Lightweight — interpreted or JIT-compiled by the engine\n• Dynamically typed — variable types are resolved at runtime\n• Object-oriented — prototype-based objects and inheritance\n• Asynchronous — callbacks, promises and async/await\n• Event-driven — code runs in response to clicks, input and other events\n• Runs anywhere — browsers and Node.js\n• Functional — functions are values you can pass and return\n\nEngine + runtime: an engine (V8, SpiderMonkey) runs the code; the runtime adds APIs — the DOM in browsers, files and network in Node.js.'},
+{q:'What is type coercion in JavaScript?',
+a:'Type coercion is when JavaScript automatically converts a value from one type to another.\n\nImplicit coercion — JS converts for you:\n• + with a string concatenates: "5" + 2 = "52"\n• - * / convert to number: "5" - 2 = 3\n\nExplicit coercion — you convert on purpose: Number(), String(), Boolean(), parseInt()\n\n== (loose) coerces before comparing. === (strict) checks type AND value with no coercion.\nRule of thumb: always use === and !==.',
+t:{h:['Expression','Result','Why'],r:[['"5" + 2','"52"','String wins with +'],['"5" - 2','3','Converts to number'],['0 == ""','true','Coercion makes them equal'],['0 === ""','false','Different types, no coercion'],['null == undefined','true','Special loose rule'],['NaN === NaN','false','NaN never equals itself — use Number.isNaN()']]}},
+{q:'What are falsy values in JavaScript?',
+a:'There are exactly 8 falsy values:\nfalse, 0, -0, 0n (BigInt zero), "" (empty string), null, undefined, NaN\n\nEverything else is truthy — including "0" (non-empty string), [] (empty array), and {} (empty object).\n\nThis matters for if statements and logical operators because JS converts conditions to boolean automatically.'},
+{q:'What are JavaScript arrays and their key methods?',
+a:'JavaScript arrays are ordered, dynamic lists. Unlike Java arrays they grow and shrink and can hold mixed types.\n\nMethods that mutate the array: push/pop, shift/unshift, splice, sort, reverse, fill\nMethods that return a new value: map, filter, reduce, slice, concat, find, includes, indexOf, toSorted, toReversed\n\nUse Array.isArray(x) to reliably check if something is an array.',
+c:'const langs = ["Java", "SQL"];\nlangs.push("JS");        // add to end\nlangs.unshift("HTML");   // add to start\nlangs.at(-1);            // last item\nlangs.splice(1, 1);      // remove "Java"\nlangs.includes("SQL");   // true\n\n// Chaining: filter -> map -> reduce\nconst total = orders\n  .filter(o => o.paid)\n  .map(o => o.price)\n  .reduce((sum, p) => sum + p, 0);'},
+{q:'What are the three types of variable scope?',
+a:'• Global scope — declared outside any function or block; visible everywhere. Keep to a minimum.\n• Function scope — variables declared inside a function (including var) live only there.\n• Block scope — let and const live only inside the nearest { }: if, for, while blocks.\n\nScope chain — when a variable is not found in the current scope, JavaScript looks outward to the next scope, and so on up to global.'},
+{q:'What is a closure in JavaScript?',
+a:'A closure is when an inner function retains access to variables from its outer function\'s scope, even after the outer function has finished running. The inner function "closes over" those variables and keeps them alive.\n\nClosures are used for: data privacy, factory functions, counters, callbacks.',
+c:'function makeCounter() {\n  let count = 0; // function scope\n  return () => {\n    count++;     // inner fn keeps count alive\n    return count;\n  };\n}\nconst next = makeCounter();\nnext(); // 1\nnext(); // 2  <-- count survives!'},
+{q:'What is the difference between var, let, and const?',
+a:'',t:{h:['','var','let','const'],r:[['Scope','Function','Block','Block'],['Reassign','Yes','Yes','No'],['Redeclare','Yes','No','No'],['Before declaration','undefined','TDZ error','TDZ error'],['Must initialise','No','No','Yes']]},
+a2:'TDZ = Temporal Dead Zone — accessing let/const before their declaration throws a ReferenceError.\n\nconst is not fully immutable — you cannot reassign the variable, but object properties can still be changed.\n\nDefault to const. Use let only when the value must change. Avoid var in new code.'},
+{q:'What are the three ways to define a function?',
+a:'',t:{h:['Form','Hoisted?','Own this?'],r:[['Declaration','Yes, fully','Yes'],['Expression','No','Yes'],['Arrow','No','No (lexical)']]},
+c:'// 1. Declaration — hoisted, can call before definition\nfunction area(w, h) { return w * h; }\n\n// 2. Expression — not hoisted\nconst area2 = function(w, h) { return w * h; };\n\n// 3. Arrow — not hoisted, no own this\nconst area3 = (w, h) => w * h;'},
+{q:'What are first-class functions, callbacks, and higher-order functions?',
+a:'First-class functions — in JavaScript, functions are values. Store in variables, pass as arguments, return from functions.\n\nCallbacks — a function passed to another function to run later (event handlers, timers, array methods).\n\nHigher-order functions — functions that take a function as input OR return a function. map, filter, reduce are all higher-order.',
+c:'// Callback\nfunction repeat(n, action) {\n  for (let i = 1; i <= n; i++) action(i);\n}\nrepeat(3, i => console.log("Step", i));\n\n// Higher-order: returns a function (closure)\nfunction withTax(rate) {\n  return price => price * (1 + rate);\n}\nconst gst = withTax(0.18);\ngst(100); // 118'},
+{q:'What are the 7 primitive data types in JavaScript?',
+a:'',t:{h:['Type','Example','typeof result'],r:[['String','"hello"','"string"'],['Number','42, 3.14, NaN','"number"'],['BigInt','10n','"bigint"'],['Boolean','true','"boolean"'],['Undefined','undefined','"undefined"'],['Null','null','"object" (quirk!)'],['Symbol','Symbol("id")','"symbol"']]},
+a2:'typeof null === "object" is a known bug in JavaScript — null is a primitive, not an object.\n\nOne number type for ints and decimals — no int/double split as in Java.\n\nAnything that is not a primitive is an Object (arrays and functions are objects).'},
+{q:'What is the difference between value types and reference types?',
+a:'Primitives are copied by value — a new independent copy is made.\n\nObjects (including arrays and functions) are copied by reference — both variables point to the same object. Changing one changes the other.',
+c:'// Primitives: copy by value\nlet a = 10, b = a;\nb = 20;\nconsole.log(a); // 10 — not affected\n\n// Objects: copy by reference\nconst p1 = { city: "Pune" };\nconst p2 = p1;\np2.city = "Delhi";\nconsole.log(p1.city); // "Delhi" — both changed!\n\n// Shallow copy with spread\nconst p3 = { ...p1 };'},
+{q:'What are template literals?',
+a:'Template literals use backticks (`) instead of quotes. They allow:\n• Interpolation — embed any expression with ${ }\n• Multi-line strings — line breaks are kept naturally\n• Easier HTML snippets for the DOM\n\nSecurity: never interpolate untrusted user input into innerHTML — it opens an XSS vulnerability.',
+c:'const name = "Priya", qty = 3, price = 250;\n\n// Old way\n"Hi " + name + ", total: " + qty * price;\n\n// Template literal\n`Hi ${name}, total: ${qty * price}`;\n\n// Multi-line HTML snippet\nconst card = `\n  <div class="card">\n    <h3>${name}</h3>\n  </div>`;'},
+{q:'What is strict mode in JavaScript?',
+a:'Strict mode makes JavaScript throw errors for common mistakes that would otherwise fail silently. Add "use strict"; as the first line of a file or function.\n\nES modules (type="module") and class bodies are always strict — modern code gets it for free.',
+t:{h:['Code','Sloppy Mode','Strict Mode'],r:[['x = 5 (undeclared)','Creates a global','ReferenceError'],['this in a plain call','window','undefined'],['f(a, a) duplicate params','Allowed','SyntaxError'],['Write to read-only prop','Silent fail','TypeError']]}},
+{q:'How does the "this" keyword work in JavaScript?',
+a:'In Java, this is always the current object. In JavaScript, this depends entirely on HOW a function is called — not where it is defined (except arrow functions). Check rules top to bottom:',
+t:{h:['How it is called','this is...'],r:[['new User()','The new object being created'],['fn.call(obj) / fn.bind(obj)','obj (explicitly set)'],['obj.method()','obj (the object to the left of the dot)'],['fn() — plain call','undefined (in strict mode)'],['Arrow function','Outer scope\'s this — set at definition (lexical)']]},
+a2:'Great in map, then and timers. As an object method, an arrow function\'s this won\'t be the object — use a regular method instead.'},
+{q:'What are JavaScript classes?',
+a:'Classes are syntactic sugar over JavaScript\'s prototype-based system. A class is a special function — objects created with new link to Class.prototype.\n\nKey features: constructor, methods, getters, extends (inheritance), super (call parent constructor), static (class-level), #private (truly private fields).',
+c:'class Account {\n  constructor(owner, balance = 0) {\n    this.owner = owner;\n    this.balance = balance;\n  }\n  deposit(amt) { this.balance += amt; return this; }\n  get summary() { return `${this.owner}: ${this.balance}`; }\n}\n\nclass Savings extends Account {\n  #rate; // truly private\n  static count = 0;\n  constructor(owner, rate) {\n    super(owner); // must come before this\n    this.#rate = rate;\n    Savings.count++;\n  }\n}'},
+{q:'What is hoisting in JavaScript?',
+a:'Before running any code, the JavaScript engine scans each scope and registers declarations. This is called hoisting. However, not all declarations are usable early:',
+t:{h:['Declaration','Used before its line'],r:[['function f() {}','Works — fully hoisted'],['var x = 1','undefined — declared but not assigned yet'],['let / const','ReferenceError — Temporal Dead Zone'],['class C {}','ReferenceError — Temporal Dead Zone'],['const f = () => {}','ReferenceError — Temporal Dead Zone']]}},
+{q:'What are the built-in error types in JavaScript?',
+a:'',t:{h:['Error Type','Typical Cause'],r:[['ReferenceError','Variable is not declared'],['TypeError','Calling null/undefined, or accessing .prop on null'],['SyntaxError','Invalid code or malformed JSON.parse input'],['RangeError','Invalid length or deeply recursive calls']]},
+a2:'Unlike Java, there are no checked exceptions in JS. Use try/catch/finally. Use instanceof inside catch to handle different error types. You can extend Error to create custom errors.'},
+{q:'What are default parameters?',
+a:'Default parameters let you specify a fallback value if no argument is provided, or if undefined is passed. null does NOT trigger the default — only undefined does.',
+c:'function greet(name = "Guest") {\n  return "Hello, " + name;\n}\ngreet();           // "Hello, Guest"\ngreet("Asha");     // "Hello, Asha"\ngreet(undefined);  // "Hello, Guest"\ngreet(null);       // "Hello, null"  <-- no default!'},
+{q:'What is the spread (...) and rest (...) operator?',
+a:'Same syntax, two different jobs:\n\nSpread — expands an array or object into individual elements. Used for passing, copying, or merging.\n\nRest — collects remaining individual values into an array. Used in function parameter lists to accept any number of arguments.',
+c:'// SPREAD: expand\nconst a = [1,2], b = [3,4];\nconst all = [...a, ...b];     // [1,2,3,4]\nconst copy = [...a];           // new array\nconst prefs = {...base, lang:"hi"}; // merge\n\n// REST: gather\nfunction sum(...nums) {\n  return nums.reduce((t,n) => t+n, 0);\n}\nsum(1,2,3); // 6\n\nconst [first, ...others] = [10,20,30];\n// first=10, others=[20,30]'},
+{q:'What are arrow functions and when should you NOT use them?',
+a:'Arrow functions are a shorter function syntax with lexical this — they do not have their own this; they use the this from the surrounding code at definition time.',
+t:{h:['','Regular Function','Arrow Function'],r:[['this','Set by the call','From outer scope (lexical)'],['arguments object','Yes','No — use ...rest'],['new (constructor)','Yes','No — throws TypeError'],['Hoisted','Declarations only','No']]},
+a2:'Great for: callbacks, map/filter/then/timers.\nDo NOT use for: object methods (this will be wrong) or constructors.'}
+]},
+{id:'dom',label:'DOM',qa:[
+{q:'What is the DOM structure?',
+a:'The DOM (Document Object Model) is the browser\'s live, object-based copy of your HTML. Change the objects and the page changes with them.\n\nIt is a tree — every HTML tag becomes a node. The four node types are: document, element, text, comment.\n\n• children — gives element nodes only (recommended)\n• childNodes — includes text/whitespace nodes (use with caution)'},
+{q:'How do you select elements from the DOM?',
+a:'',t:{h:['Method','Returns'],r:[['document.querySelector(css)','First match or null'],['document.querySelectorAll(css)','Static NodeList'],['document.getElementById(id)','One element or null'],['document.getElementsByClassName()','Live HTMLCollection'],['document.getElementsByTagName()','Live HTMLCollection']]},
+a2:'Prefer querySelector / querySelectorAll — any CSS selector works, results are static, and they work inside any element (not just document).',
+c:'const title = document.querySelector("h1");\nconst btn = document.querySelector(".btn-buy");\nconst email = document.querySelector(\'input[type="email"]\');\nconst rows = document.querySelectorAll("#items li");\n\n// Search inside a specific element\nlist.querySelectorAll("li");'},
+{q:'How do you manipulate the DOM?',
+a:'Content:\n• textContent — sets plain text safely (always use for user input)\n• innerHTML — parses HTML strings: use only for trusted content (never user input — XSS risk)\n\nAttributes and styles:\n• setAttribute(name, value), el.src, el.dataset.id\n• Prefer classList over inline style\n\nCreate, insert, remove:\ncreateElement → append / prepend / before → remove()',
+c:'const li = document.createElement("li");\nli.textContent = "Notebook";\nli.dataset.price = "120";\nli.classList.add("item", "new");\nlist.append(li);\n\nli.classList.toggle("selected");\nli.remove();\n\n// NEVER put user input into innerHTML!'},
+{q:'How do you traverse the DOM?',
+a:'',t:{h:['Direction','Element-only property'],r:[['Up','parentElement, closest(css)'],['Down','children, firstElementChild, lastElementChild'],['Sideways','nextElementSibling, previousElementSibling']]},
+a2:'Use the Element versions. The plain versions (firstChild, nextSibling, childNodes) also return whitespace text nodes.\n\nclosest(css) — walks up the tree and returns the nearest ancestor matching the selector — very useful in event delegation.'},
+{q:'How do you add and handle events in JavaScript?',
+a:'Use addEventListener(type, handler) — you can attach many handlers per event.\nRemove with removeEventListener using the exact same function reference.\n\nThe event object (e) gives you:\n• e.target — the element that was actually interacted with\n• e.currentTarget — the element the listener is attached to\n• e.key — the key pressed\n• e.preventDefault() — stops the default action (e.g. prevents form page reload)\n\nCommon event types: click, input, change, submit, keydown, DOMContentLoaded',
+c:'form.addEventListener("submit", (e) => {\n  e.preventDefault(); // stop page reload\n  const email = form.email.value.trim();\n  msg.textContent = email\n    ? `Welcome, ${email}`\n    : "Email is required";\n});'},
+{q:'What is event bubbling, capturing, and event delegation?',
+a:'Event bubbling — when an event fires on an element, it then "bubbles up" through all its ancestors. Listeners run from the innermost element outward.\n\nEvent capturing — the opposite direction, top-down. Pass { capture: true } to run a listener on the way down.\n\ne.stopPropagation() halts the trip and prevents further bubbling or capturing.\n\nEvent delegation — instead of attaching a listener to every child, attach ONE listener to the parent. When an event bubbles up, check e.target to see what was clicked. Benefits: fewer listeners, and new elements are handled automatically.',
+c:'// One listener handles ALL items — even ones added later\nconst list = document.querySelector("#items");\nlist.addEventListener("click", (e) => {\n  const btn = e.target.closest(".remove");\n  if (!btn) return; // click was elsewhere\n  btn.closest("li").remove();\n});'}
+]},
+{id:'jshttp',label:'JS HTTP',qa:[
+{q:'What is JSON and what are its syntax rules?',
+a:'JSON (JavaScript Object Notation) is a text string format used to exchange data between browsers and servers. Spring Boot\'s Jackson library produces it; JavaScript reads it natively.\n\nStrict JSON syntax rules:\n• Keys must be in double quotes\n• Values can only be: string, number, boolean, null, array, or object\n• NO functions, undefined, comments, or trailing commas\n• The whole thing is just a string — not a live JavaScript object',
+c:'const user = { id: 7, name: "Asha", greet() {} };\n\n// Convert object to JSON string (functions are dropped)\nconst text = JSON.stringify(user);\n// \'{"id":7,"name":"Asha"}\'\n\n// Convert JSON string back to object\nconst back = JSON.parse(text);\nback.name; // "Asha"\n\n// Pretty print\nJSON.stringify(user, null, 2);\n\n// SyntaxError — single quotes are not valid JSON\nJSON.parse("{name:\'x\'}");'},
+{q:'What is a Promise and what are its three states?',
+a:'A Promise represents a value that will arrive later (asynchronous operation). Once settled, a Promise never changes state.\n\nThree states:\n• Pending — the operation is still running\n• Fulfilled — the operation succeeded (resolve was called)\n• Rejected — the operation failed (reject was called)\n\n.then() — runs when fulfilled, receives the resolved value\n.catch() — runs when rejected, receives the error\n.finally() — runs on BOTH fulfilled AND rejected (for cleanup)',
+c:'const wait = (ms) =>\n  new Promise((resolve, reject) => {\n    if (ms < 0) return reject(new Error("bad"));\n    setTimeout(() => resolve(ms), ms);\n  });\n\nwait(500)\n  .then(ms => console.log(`Done: ${ms}ms`))\n  .catch(err => console.error(err))\n  .finally(() => console.log("Always runs"));'},
+{q:'What is Promise.all() and when do you use it?',
+a:'Promise.all() takes an array of Promises and returns a single Promise that:\n• Fulfils when ALL of them have fulfilled (returns an array of all results in order)\n• Rejects immediately if ANY one rejects\n\nUse it when you have independent async operations and want to run them in parallel — much faster than sequential awaits.',
+c:'// Sequential (slow — waits for each one)\nconst user = await getUser();\nconst cart = await getCart();\n\n// Parallel with Promise.all (runs at the same time)\nconst [user, cart] = await Promise.all([getUser(), getCart()]);'},
+{q:'What is the Fetch API and how do you make a GET request?',
+a:'The Fetch API is the browser\'s built-in way to make HTTP requests. It returns a Promise of a Response object.\n\nIMPORTANT: fetch only rejects on a network failure (no internet). It does NOT reject for 404 or 500 responses. You must check res.ok (true for status 200–299) yourself.',
+c:'fetch("https://api.example.com/users")\n  .then(response => {\n    if (!response.ok) throw new Error(response.status);\n    return response.json(); // read body once\n  })\n  .then(data => console.log(data))\n  .catch(error => console.error("Error:", error));'},
+{q:'How do you make a POST request with fetch?',
+a:'To send data with fetch (POST, PUT, PATCH), pass an options object as the second argument:\n• method — the HTTP method\n• headers — set Content-Type to application/json\n• body — JSON.stringify() your data',
+c:'fetch("/api/products", {\n  method: "POST",\n  headers: { "Content-Type": "application/json" },\n  body: JSON.stringify({ name: "Pen", price: 20 }),\n})\n  .then(res => res.json())\n  .then(data => console.log(data));'},
+{q:'Why should you always check res.ok after a fetch call?',
+a:'fetch only rejects its Promise if there is a network error (e.g. no internet). HTTP error responses like 404 (Not Found) or 500 (Server Error) do NOT cause fetch to reject — the Promise still fulfils.\n\nThis means without checking res.ok, you would silently process error responses as if they were successful. Always check res.ok and throw if false.',
+c:'async function loadData() {\n  const res = await fetch("/api/data");\n  if (!res.ok) throw new Error(res.status); // catch 404, 500 etc.\n  const data = await res.json();\n  return data;\n}'},
+{q:'What are async and await?',
+a:'async/await is a cleaner way to write Promise code that reads top-to-bottom like synchronous code. Same Promises underneath — it is syntax sugar.\n\n• async — put before a function. It always returns a Promise. Any returned value is auto-wrapped.\n• await — put before a Promise inside an async function. Pauses that function until the Promise settles. The page stays responsive.\n\nErrors: a rejected Promise throws at the await line. Use try/catch to handle it.',
+c:'// With .then() (harder to read with multiple steps)\nfunction showUser(id) {\n  fetch(`/api/users/${id}`)\n    .then(res => res.json())\n    .then(user => render(user))\n    .catch(err => showError(err));\n}\n\n// With async/await (reads top to bottom)\nasync function showUser(id) {\n  try {\n    const res = await fetch(`/api/users/${id}`);\n    if (!res.ok) throw new Error(res.status);\n    const user = await res.json();\n    render(user);\n  } catch (err) {\n    showError(err);\n  }\n}'}
+]},
+{id:'ts',label:'TypeScript',qa:[
+{q:'What is TypeScript?',
+a:'TypeScript is typed JavaScript. It is an open-source language (from Microsoft, 2012) that adds static types to JavaScript. The TypeScript compiler (tsc) checks types at compile time, then erases them — producing plain JavaScript that any browser or Node.js can run.\n\n• Typed superset — all valid JavaScript is (almost always) valid TypeScript\n• Runs anywhere JavaScript runs — browser, Node.js, Deno, Bun\n• Type erasure — no types exist at runtime; they are only for compile-time checking'},
+{q:'What is the difference between JavaScript and TypeScript?',
+a:'',t:{h:['','JavaScript','TypeScript'],r:[['Types','Dynamic — resolved at runtime','Static — checked at compile time'],['Errors','Surface at runtime (in production)','Surface at compile time (in editor)'],['Compile step','None — runs directly','tsc compiles .ts to .js first'],['When to use','Quick scripts, prototypes, tiny pages','Team codebases, long-lived apps, Angular/React/NestJS']]}},
+{q:'What are the four main reasons (payoffs) for using TypeScript?',
+a:'1. Catch bugs before they run — the compiler flags typos, wrong arguments and missing values as you type, before users ever see them.\n\n2. Smarter editor tooling — autocomplete, go-to-definition and inline docs work because the editor knows the shape of every value.\n\n3. Refactor with confidence — rename a field or change a function signature and the compiler lists every call site that needs updating.\n\n4. Types document intent — a function signature tells teammates what goes in and what comes out, and unlike a comment it cannot go stale.'},
+{q:'What is type erasure in TypeScript?',
+a:'Type erasure means TypeScript types are completely removed (erased) during compilation. The emitted .js file contains zero TypeScript type syntax — it is plain JavaScript.\n\nThis means:\n• No runtime overhead from types\n• The browser never sees or uses the types\n• Types only exist to help you during development\n• A type error does NOT prevent compilation by default (unless you use --noEmitOnError)'},
+{q:'What are the primitive types in TypeScript?',
+a:'TypeScript uses the same primitives as JavaScript: string, number, boolean, bigint, symbol.\n\nYou can either annotate types explicitly or let TypeScript infer them from the assigned value.',
+t:{h:['Type','Example','Note'],r:[['string','let name: string = "Asha"',''],['number','let age: number = 22','One type for ints and floats (unlike Java)'],['boolean','let active: boolean = true',''],['bigint','let big: bigint = 100n',''],['symbol','let id: symbol = Symbol("id")','']]},
+c:'// Annotation (explicit)\nlet x: number = 5;\n\n// Inference (TypeScript figures it out)\nlet y = 5;      // TS infers: number\ny = "five";     // Error: string not assignable to number'},
+{q:'What are the special types in TypeScript?',
+a:'',t:{h:['Type','What it means'],r:[['any','Opt out of type checking — avoid!'],['unknown','Could be anything but MUST be checked before use'],['void','Function that returns nothing'],['never','Value that can never occur (function that always throws)'],['null','Deliberately empty — set to nothing on purpose'],['undefined','Not assigned yet — declared but no value given']]},
+c:'// any — avoid this\nlet x: any = "oops";\n\n// unknown — must check before using\nlet v: unknown;\nif (typeof v === "string") v.toUpperCase(); // OK after check\n\n// void\nfunction log(m: string): void { console.log(m); }\n\n// never\nfunction fail(m: string): never { throw new Error(m); }'},
+{q:'What are object types in TypeScript?',
+a:'An object type describes the shape of an object — its property names, types, and which are optional or readonly.',
+c:'// Inline shape\nfunction greet(p: { name: string; age: number }) { ... }\n\n// Optional property (?)\ntype Config = { host: string; port?: number; };\n\n// Readonly property\ntype User = { readonly id: number; name: string; };\n\n// Index signature (lookup map)\ntype Scores = { [key: string]: number };\nconst s: Scores = { math: 95, english: 88 };'},
+{q:'What are union types in TypeScript?',
+a:'A union type (written A | B) says a value can be one of several types. You narrow it with a check before using type-specific features.\n\nNarrowing — using typeof, in, or equality checks to tell TypeScript which specific type you are dealing with.\n\nDiscriminated unions — objects in a union share a common "tag" field (like status: "ok" | "error") that TypeScript uses to narrow the type automatically.',
+c:'type Id = string | number;\n\nfunction formatId(id: Id): string {\n  if (typeof id === "number") {\n    return id.toString().padStart(6, "0");\n  }\n  return id.toUpperCase(); // narrowed to string here\n}\n\n// Discriminated union\ntype Result =\n  | { status: "ok"; data: string[] }\n  | { status: "error"; message: string };\n\nfunction show(r: Result) {\n  if (r.status === "ok") console.log(r.data.length);\n  else console.error(r.message);\n}'},
+{q:'What is the difference between type aliases and interfaces?',
+a:'Both describe the shape of data.',
+t:{h:['','interface','type'],r:[['Best for','Object shapes and class contracts','Unions, tuples, primitives, utility types'],['Extend','interface extends Person','type Manager = Employee & { ... }'],['Implement','class C implements Person','Cannot be implemented directly'],['Reopen/merge','Yes — declare twice to merge','No — cannot be reopened']]},
+a2:'Rule of thumb: use interface for object shapes; use type for unions, tuples and utility types. Pick one team convention and stay consistent.',
+c:'interface Person { name: string; email: string; }\n\ninterface Employee extends Person {\n  empId: number;\n}\n\ntype Manager = Employee & { reports: Employee[] };\n\nclass Intern implements Person {\n  constructor(public name: string, public email: string) {}\n}'},
+{q:'What are compiler options in TypeScript?',
+a:'Compiler options are switches that control how tsc checks your code and what JavaScript it emits. Set them in tsconfig.json.',
+t:{h:['Category','Key Options'],r:[['Checking','strict, noImplicitAny, strictNullChecks, noUnusedLocals'],['Emit','target, outDir, sourceMap, declaration, noEmitOnError'],['Modules','module, moduleResolution']]},
+c:'// tsconfig.json\n{\n  "compilerOptions": {\n    "strict": true,\n    "noUnusedLocals": true,\n    "target": "ES2022",\n    "outDir": "./dist",\n    "sourceMap": true,\n    "module": "NodeNext",\n    "moduleResolution": "NodeNext"\n  }\n}'},
+{q:'What is "strict": true in TypeScript and what does it do?',
+a:'"strict": true is a single tsconfig flag that turns on a whole family of stricter checks at once. It is the recommended default for every new project.\n\nTwo most important sub-flags:\n• strictNullChecks — prevents using a value that might be null or undefined without first checking it. Stops "Cannot read properties of undefined" errors.\n• noImplicitAny — prevents function parameters from silently getting the any type when TypeScript can\'t infer them.\n\nEach sub-flag can still be set individually. Never turn off strict just to silence one error.',
+c:'// strictNullChecks\nfunction findUser(id: number): string | undefined {\n  return id === 1 ? "Ravi" : undefined;\n}\nconst user = findUser(2);\nuser.toUpperCase();   // Error: possibly undefined\nuser?.toUpperCase();  // OK: optional chaining\n\n// noImplicitAny\nfunction add(a, b) { return a + b; }\n// Error: Parameter "a" implicitly has type "any"'},
+{q:'What is the "target" option in TypeScript?',
+a:'target sets which ECMAScript version tsc emits. Older targets "down-level" modern syntax so it runs on older engines.\n\nValues: ES5, ES2015 (ES6)… ES2022, ES2023, ESNext\n\nWhat it rewrites: arrow functions, classes, async/await, ?. operator — all get converted to equivalent older syntax for the chosen target.\n\nImportant: target changes syntax only. It does NOT polyfill missing APIs like Array.prototype.at.',
+t:{h:['Target','Use when'],r:[['ES5','Legacy browser support (rare today)'],['ES2017','Broad browser compatibility needed'],['ES2022','Modern browsers or Node 20+ (recommended)'],['ESNext','With a bundler like Vite']]}},
+{q:'What are the key tsc CLI flags?',
+a:'',t:{h:['Command','What it does'],r:[['npx tsc','Compile the whole project using tsconfig.json'],['npx tsc file.ts','Compile one file (ignores tsconfig.json)'],['npx tsc --init','Generate a starter tsconfig.json'],['npx tsc --noEmit','Type-check only — no JS emitted (use in CI)'],['npx tsc -w','Watch mode — recompile on every save'],['npx tsc --showConfig','Print the final resolved config']]},
+c:'// package.json scripts\n"scripts": {\n  "build": "tsc",\n  "typecheck": "tsc --noEmit",\n  "dev": "tsc -w"\n}'},
+{q:'What is tsconfig.json?',
+a:'tsconfig.json marks a folder as the root of a TypeScript project. It records which files to compile and which options to use. The editor, CLI and CI all read the same file.\n\nKey sections:\n• compilerOptions — how to check and emit\n• include — which files/folders to compile\n• exclude — what to skip (node_modules, dist, test files)\n• extends — reuse a base config from another file or npm package\n• rootDir — where source .ts files live\n• outDir — where compiled .js files are written',
+c:'{\n  "extends": "@tsconfig/node22/tsconfig.json",\n  "compilerOptions": {\n    "rootDir": "src",\n    "outDir": "dist",\n    "strict": true,\n    "sourceMap": true\n  },\n  "include": ["src/**/*"],\n  "exclude": ["node_modules", "dist", "**/*.test.ts"]\n}'},
+{q:'What are tuples in TypeScript?',
+a:'A tuple is a fixed-length array where every position has its own known type. Unlike a regular typed array (where all elements share one type), a tuple knows the exact type at each index.\n\nUse cases: returning pairs from functions, [x, y] coordinates, [key, value] entries.\n\nVariants: named tuples (for readability), readonly tuples (can\'t be mutated).',
+c:'// Basic tuple\nlet point: [number, number] = [3, 7];\n\n// Named tuple\ntype RGB = [red: number, green: number, blue: number];\n\n// Readonly tuple\nconst pair: readonly [string, number] = ["Asha", 22];\n\n// Returning a tuple from a function\nfunction minMax(nums: number[]): [number, number] {\n  return [Math.min(...nums), Math.max(...nums)];\n}\nconst [min, max] = minMax([3, 1, 7, 2]);'},
+{q:'What are array generics in TypeScript?',
+a:'TypeScript has two equivalent syntaxes for typed arrays:\n• T[] — shorthand (most common)\n• Array<T> — generic form\n\nGeneric functions use a type parameter <T> to work with any type while still preserving type safety — the input type flows through to the output.\n\nreadonly T[] (or ReadonlyArray<T>) prevents mutation methods like push and sort.',
+c:'// Two equivalent syntaxes\nconst names: string[] = ["Asha", "Ravi"];\nconst nums: Array<number> = [1, 2, 3];\n\n// Generic function — T is inferred from the argument\nfunction first<T>(items: T[]): T | undefined {\n  return items[0];\n}\nfirst([10, 20, 30]); // returns number\nfirst(["a", "b"]);   // returns string\n\n// Readonly array — cannot be mutated\nfunction sum(nums: readonly number[]): number {\n  return nums.reduce((t, n) => t + n, 0);\n}'}
+]}
+];
+
+// Render tabs
+const tabsEl=document.getElementById('tabs');
+const panelsEl=document.getElementById('panels');
+D.forEach((sec,i)=>{
+  const btn=document.createElement('button');
+  btn.className='tab-btn'+(i===0?' active':'');
+  btn.textContent=sec.label+' ('+sec.qa.length+')';
+  btn.onclick=()=>switchTab(sec.id);
+  tabsEl.appendChild(btn);
+  const panel=document.createElement('div');
+  panel.className='tab-panel'+(i===0?' active':'');
+  panel.id='p-'+sec.id;
+  const h=document.createElement('div');
+  h.className='sec-title';
+  h.textContent=sec.label+' — Interview Questions';
+  panel.appendChild(h);
+  sec.qa.forEach((item,j)=>panel.appendChild(buildQA(item,sec.id+j)));
+  panelsEl.appendChild(panel);
+});
+
+function switchTab(id){
+  D.forEach((s,i)=>{
+    document.querySelectorAll('.tab-btn')[i].classList.toggle('active',s.id===id);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='p-'+id));
+  document.getElementById('sr').style.display='none';
+  panelsEl.style.display='';
+  document.getElementById('si').value='';
+}
+
+function doSearch(v){
+  const q=v.trim().toLowerCase();
+  const sr=document.getElementById('sr');
+  if(!q){sr.style.display='none';panelsEl.style.display='';return;}
+  panelsEl.style.display='none';
+  sr.style.display='block';
+  sr.innerHTML='';
+  let n=0;
+  D.forEach(sec=>{
+    sec.qa.forEach((item,idx)=>{
+      const txt=(item.q+' '+(item.a||'')+' '+(item.a2||'')+' '+(item.c||'')).toLowerCase();
+      if(txt.includes(q)){
+        n++;
+        const lbl=document.createElement('div');
+        lbl.className='sr-label';lbl.textContent='📌 '+sec.label;
+        const qa=buildQA(item,'sr'+sec.id+idx);
+        const wrap=document.createElement('div');
+        wrap.style.marginBottom='10px';
+        wrap.appendChild(lbl);wrap.appendChild(qa);
+        sr.appendChild(wrap);
+      }
+    });
+  });
+  if(!n){sr.innerHTML='<div class="none">No results for "'+esc(v)+'"</div>';}
+  else{
+    const h=document.createElement('div');
+    h.className='sec-title';
+    h.textContent=n+' result'+(n!==1?'s':'')+' for "'+v+'"';
+    sr.insertBefore(h,sr.firstChild);
+  }
+}
+</script>
+</body>
+</html>
