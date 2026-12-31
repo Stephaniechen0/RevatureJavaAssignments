@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.cts.entity.Product;
+import com.cts.exception.ResourceNotFoundException;
 import com.cts.service.ProductService;
 
 // handle HTTP requests, return view (HTML pages)
@@ -32,15 +33,24 @@ public class ProductController {
 	}
 	
 	@GetMapping("/products")
+//	@GetMapping(
+//		    path = "/products", 
+//		    produces = { MediaType.APPLICATION_XML_VALUE }
+//		    )
 	public List<Product> printProducts() {
 		return this.productService.getAllProducts();
 	}
 	
+	
+	
 	@GetMapping("/products/{id}")
-	public Product printProductById(@PathVariable int id) {
-		return this.productService.getProductById(id).get();
+	public Product printProductById(@PathVariable int id) throws ResourceNotFoundException{
+		return this.productService.getProductById(id).orElseThrow(
+				() -> new ResourceNotFoundException("The requested product ID " + id + " is not available.")
+				);
 	}
 	
+	// makes POST request to /products with JSON body containing product
 	@PostMapping("/products")
 	public Product addProduct(Product product) {
 		return this.productService.createProduct(product);
